@@ -38,4 +38,5 @@ cd "$ws"
 # the flag has highest precedence, so approval prompts are guaranteed.
 # Keep auto-memory (writes outside the workspace) and account connectors out of the session (M4 S0).
 export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
-exec claude --permission-mode default --agents "$json" --agent ripperdoc
+# syncClaudeAiPlugins=false via --settings: account plugins stay out of this session only (M5 batch 2).
+exec claude --permission-mode default --settings '{"syncClaudeAiPlugins":false}' --agents "$json" --agent ripperdoc

@@ -6,7 +6,7 @@
 #
 # Isolation: CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval (own login), only the named
 # skills staged (tree hashes verified against dependencies.yaml), auto-memory and
-# claude.ai connectors off, workspace without evaluations/, docs/learning/ or harness scripts.
+# claude.ai connectors and account-synced plugins off, workspace without evaluations/, docs/learning/ or harness scripts.
 # Containment: "default" = --permission-mode default (headless denies anything that
 # would prompt); "dontask" = --permission-mode dontAsk with allow rules scoped to the
 # workspace (Read/Edit; Glob/Grep inside the working directory need no rule), plus Skill,
@@ -87,10 +87,10 @@ if [[ "$containment" == dontask ]]; then
   perm_mode=dontAsk
   # Delegated runs: the default parent may spawn only the ripperdoc subagent.
   delegate_rule=""; [[ "$mode" == delegated ]] && delegate_rule=',"Agent(ripperdoc)"'
-  settings="$(printf '{"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill","WebSearch","WebFetch"%s]}}' "$ws" "$ws" "$delegate_rule")"
+  settings="$(printf '{"syncClaudeAiPlugins":false,"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill","WebSearch","WebFetch"%s]}}' "$ws" "$ws" "$delegate_rule")"
 else
   perm_mode=default
-  settings='{}'
+  settings='{"syncClaudeAiPlugins":false}'
 fi
 prompt="$(cat "$prompt_file")"
 prompt="${prompt//\{\{WORKSPACE\}\}/$ws}"
