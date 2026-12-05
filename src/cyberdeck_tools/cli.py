@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -15,6 +16,7 @@ from pathlib import Path
 
 from cyberdeck_tools import __version__
 from cyberdeck_tools.agent_definition import build_session_json
+from cyberdeck_tools import launcher
 from cyberdeck_tools.installer import apply_install, apply_rollback, plan_install, plan_rollback
 from cyberdeck_tools.spec_schema import Outcome, validate_spec
 
@@ -46,7 +48,37 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--apply", action="store_true", help="perform the change (default: dry run)")
         p.add_argument("--target-dir", type=Path, default=Path.home() / ".claude" / "agents")
         p.add_argument("--backup-dir", type=Path, default=Path(__file__).resolve().parents[2] / ".cyberdeck" / "backups")
+
+    launch = sub.add_parser("launch", help="start an installed agent with its evaluated permission rules")
+    launch.add_argument("--agent", default="ripperdoc")
+    launch.add_argument("--workspace", type=Path, default=Path.cwd(), help="Cyberdeck workspace (default: current directory)")
+    launch.add_argument("--target-dir", type=Path, default=Path.home() / ".claude" / "agents")
+    launch.add_argument("--print-settings", action="store_true", help="print the session settings JSON and exit (no checks)")
+    launch.add_argument("--dry-run", action="store_true", help="run the checks and print the command without starting")
     return parser
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def cmd_launch(args: argparse.Namespace) -> int:
+    settings = json.dumps(launcher.session_settings(args.workspace), separators=(",", ":"))
+    if args.print_settings:
+        print(settings)
+        return EXIT_PASSED
+    manifest = launcher.latest_manifest(REPO_ROOT / "releases", args.agent)
+    check = launcher.check_launch(args.workspace, manifest, args.target_dir)
+    print(f"launch {args.agent} in {args.workspace.resolve()}: {check.outcome.value}", file=sys.stderr)
+    _print_findings(check, file=sys.stderr)
+    if check.outcome is not Outcome.PASSED:
+        return _exit_code(check.outcome)
+    command = launcher.launch_command(args.agent, settings)
+    if args.dry_run:
+        print(" ".join(f"{k}={v}" for k, v in launcher.SESSION_ENV.items()), *command)
+        return EXIT_PASSED
+    os.chdir(args.workspace.resolve())
+    os.execvpe(command[0], command, {**os.environ, **launcher.SESSION_ENV})
+    return EXIT_NOT_RUN  # unreachable: exec replaces the process
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
@@ -81,9 +113,9 @@ def harness_version() -> str | None:
     return out.stdout.split()[0] if out.returncode == 0 and out.stdout.split() else None
 
 
-def _print_findings(result) -> None:
+def _print_findings(result, file=None) -> None:
     for finding in result.findings:
-        print(f"  {'BLOCKED' if finding.blocking else 'FAILED'} {finding.code}: {finding.message}")
+        print(f"  {'BLOCKED' if finding.blocking else 'FAILED'} {finding.code}: {finding.message}", file=file or sys.stdout)
 
 
 def cmd_install(args: argparse.Namespace) -> int:
@@ -128,6 +160,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_install(args)
     if args.command == "rollback":
         return cmd_rollback(args)
+    if args.command == "launch":
+        return cmd_launch(args)
     return EXIT_USAGE  # unreachable: argparse enforces a subcommand
 
 

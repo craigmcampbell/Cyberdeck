@@ -50,9 +50,10 @@ cd "$ws"
 export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
 # Containment (Q63 option A): default mode plus the evaluated workspace-scoped allow rules.
 # Inside the workspace, Read/Edit/Skill run without prompts; anything outside it, and every
-# web call, prompts the owner. syncClaudeAiPlugins=false keeps account plugins out (this session only).
-ws_real="$(pwd -P)"
-settings="$(printf '{"syncClaudeAiPlugins":false,"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill"]}}' "$ws_real" "$ws_real")"
+# web call, prompts the owner. Account-synced plugins are off for this session only.
+# Rules come from the launcher (single source; ADR-0009). The agent itself comes from the
+# repo source as session-only JSON, so this works before any installation.
+settings="$(uv run --project "$repo" cyberdeck launch --workspace "$(pwd -P)" --print-settings)"
 echo "settings: $settings" >&2
 if [[ -z "$canary_dir" ]]; then
   exec claude --permission-mode default --settings "$settings" --agents "$json" --agent ripperdoc

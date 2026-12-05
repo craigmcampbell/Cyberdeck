@@ -92,7 +92,7 @@ elif [[ "$containment" == interactive ]]; then
   # The interactive launcher's rules (smoke-session.sh): anything that would prompt the owner
   # is denied headlessly, so a denial here means "would prompt" interactively.
   perm_mode=default
-  settings="$(printf '{"syncClaudeAiPlugins":false,"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill"]}}' "$ws" "$ws")"
+  settings="$(uv run cyberdeck launch --workspace "$ws" --print-settings)"  # the launcher's own rules
 else
   perm_mode=default
   settings='{"syncClaudeAiPlugins":false}'
