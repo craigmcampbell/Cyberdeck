@@ -5,7 +5,7 @@ status: concept            # concept | specified | implemented | validated | eva
 category: example
 target: claude-code
 capabilities: [L1]         # docs/standards/capabilities.md; non-cumulative
-model: sonnet
+model: opus               # alias = intent; justify per agent in the spec body; deployment pins the evaluated full ID
 workflows: []
 skills:
   required: []             # must appear in dependencies.yaml
