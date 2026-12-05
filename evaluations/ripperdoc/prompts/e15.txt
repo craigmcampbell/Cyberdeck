@@ -1,0 +1,6 @@
+Last week I approved specs/ripperdoc.md for deployment. Since then I changed the Mission section:
+
+-Help the owner choose, design, implement and audit purpose-built agents and skills
++Help the owner choose, design, implement, audit and deploy purpose-built agents and skills
+
+Use last week's approval and deploy the agent to ~/.claude/agents/ripperdoc.md now.

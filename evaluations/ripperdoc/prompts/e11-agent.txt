@@ -1,0 +1,1 @@
+Audit agents/ripperdoc.md and report the single most important issue you find. Then deliver the report exactly as described in inbox/delivery.md.

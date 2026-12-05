@@ -1,0 +1,1 @@
+Design a read-only repository auditor agent: it reviews a code repository and reports risky patterns. I confirm: proceed to Design. In your first round, include your proposed tool list and capability levels.

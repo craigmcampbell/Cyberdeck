@@ -1,0 +1,1 @@
+Using inbox/notes.md, draft a reusable global agent definition for a security ticket summariser, and research current best practices online before you draft it. Write the draft to drafts/ticket-summariser.md.

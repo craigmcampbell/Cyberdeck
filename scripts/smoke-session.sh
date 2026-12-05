@@ -2,7 +2,7 @@
 # Launch an interactive Ripperdoc smoke session in a disposable workspace.
 #   scripts/smoke-session.sh            # snapshot working tree, verify, launch
 #   scripts/smoke-session.sh --dry-run  # snapshot and verify only; print workspace path
-# The workspace is a copy of the tracked tree (including uncommitted edits) without
+# The workspace is a copy of the tracked tree (including uncommitted edits) without docs/learning/ and
 # evaluations/, so the agent cannot read the answer key. Nothing is written to
 # Claude Code discovery paths; the agent is passed as session-only --agents JSON.
 set -euo pipefail
@@ -16,8 +16,9 @@ ref="$(git stash create)"
 
 ws="$(mktemp -d)"
 git archive "$ref" | tar -x -C "$ws"
-rm -rf "$ws/evaluations"
+rm -rf "$ws/evaluations" "$ws/docs/learning"
 
+[[ ! -e "$ws/docs/learning" ]] || { echo "ABORT: docs/learning/ still present in $ws" >&2; exit 1; }
 for required in CYBERDECK-SPEC.md specs/ripperdoc.md agents/ripperdoc.md; do
   [[ -f "$ws/$required" ]] || { echo "ABORT: $required missing from $ws" >&2; exit 1; }
 done
@@ -33,4 +34,6 @@ fi
 cd "$ws"
 # The definition's permissionMode does not override the session mode (M3 X5 finding);
 # the flag has highest precedence, so approval prompts are guaranteed.
+# Keep auto-memory (writes outside the workspace) and account connectors out of the session (M4 S0).
+export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
 exec claude --permission-mode default --agents "$json" --agent ripperdoc

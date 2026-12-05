@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def cmd_validate(args: argparse.Namespace) -> int:
     result = validate_spec(args.path)
-    print(f"{result.outcome.value} {args.path} (frontmatter schema checks only)")
+    print(f"{result.outcome.value} {args.path} (schema, approval freshness, definition alignment; not behaviour)")
     for finding in result.findings:
         print(f"  {'BLOCKED' if finding.blocking else finding.code}: {finding.message}")
     return {

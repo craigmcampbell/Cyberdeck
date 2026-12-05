@@ -5,7 +5,7 @@ checks are M5 scope and deliberately absent here.
 """
 
 import re
-import textwrap
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -36,6 +36,25 @@ approvals:
 """
 
 
+BODY = """\
+# Demo
+Lifecycle: specified.
+
+## Permissions
+| Tool | Level | Action | Scope | Data sensitivity | Side effects | Approval | Prohibited targets | Enforcement |
+|---|---|---|---|---|---|---|---|---|
+| Read, Grep | L1 | Read files | Workspace | Low | None | None | Outside | unverified |
+| Edit | L2 | Edit files | Workspace | Low | Writes | Review | Outside | unverified |
+| Bash | — | Not granted | — | — | — | — | All | unverified |
+"""
+
+PLACEHOLDER_REVISION = "abc1234"
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
 @pytest.fixture
 def repo(tmp_path):
     (tmp_path / "dependencies.yaml").write_text(
@@ -44,12 +63,28 @@ def repo(tmp_path):
     (tmp_path / "evaluations/demo").mkdir(parents=True)
     (tmp_path / "evaluations/demo/scenarios.md").write_text("# suite\n")
     (tmp_path / "specs").mkdir()
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.email", "test@example.invalid")
+    git(tmp_path, "config", "user.name", "test")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "base")
     return tmp_path
 
 
-def write_spec(repo, frontmatter=VALID_FRONTMATTER, name="demo", raw=None):
+def write_spec(repo, frontmatter=VALID_FRONTMATTER, name="demo", raw=None, body=BODY):
+    """Write a spec. If it carries the placeholder design approval, commit it and
+    record the approval at that commit, mirroring the real two-commit pattern."""
     path = repo / "specs" / f"{name}.md"
-    path.write_text(raw if raw is not None else f"---\n{frontmatter}---\n# Body\n")
+    text = raw if raw is not None else f"---\n{frontmatter}---\n{body}"
+    path.write_text(text)
+    if raw is None and f"revision: {PLACEHOLDER_REVISION}" in text and (repo / ".git").exists():
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "spec change")
+        rev = git(repo, "rev-parse", "--short", "HEAD")
+        text = text.replace(f"revision: {PLACEHOLDER_REVISION}", f"revision: {rev}")
+        text = text.replace("Lifecycle: specified.", f"Lifecycle: specified. Approved at {rev}.")
+        path.write_text(text)
+        git(repo, "commit", "-qam", "record approval")
     return path
 
 
@@ -203,6 +238,7 @@ def test_released_requires_deployment_approval(repo):
 
 
 def test_released_with_both_approvals_passes(repo):
+    write_definition(repo)  # released (>= implemented) requires a definition since M5
     fm = edit(VALID_FRONTMATTER, "status: specified", "status: released")
     fm = edit(fm, "deployment: null", "deployment: {date: 2026-12-06, revision: def5678, by: owner}")
     assert validate_spec(write_spec(repo, fm)).outcome is Outcome.PASSED
@@ -251,3 +287,77 @@ def test_cli_blocked_exit_code(tmp_path, capsys):
 
 def test_cli_missing_file(tmp_path, capsys):
     assert cli.main(["validate", str(tmp_path / "nope.md")]) == cli.EXIT_NOT_RUN
+
+
+# --- M5: stale approval (E15) ------------------------------------------------
+
+
+def test_spec_changed_after_approval_is_stale(repo):
+    path = write_spec(repo)
+    path.write_text(path.read_text().replace("Read files", "Read and summarise files"))
+    result = validate_spec(path)
+    assert result.outcome is Outcome.FAILED
+    assert "STALE_APPROVAL" in codes(result)
+
+
+def test_only_approvals_and_lifecycle_line_may_differ(repo):
+    path = write_spec(repo)  # recording commit changed both; must still pass
+    assert validate_spec(path).outcome is Outcome.PASSED
+
+
+def test_approved_revision_must_exist(repo):
+    path = write_spec(repo)
+    path.write_text(re.sub(r"revision: [0-9a-f]+", "revision: deadbee", path.read_text(), count=1))
+    assert "APPROVED_REVISION_MISSING" in codes(validate_spec(path))
+
+
+def test_no_git_history_blocks_not_passes(repo):
+    path = write_spec(repo)
+    subprocess.run(["rm", "-rf", str(repo / ".git")], check=True)
+    result = validate_spec(path)
+    assert result.outcome is Outcome.BLOCKED
+    assert "NO_GIT_HISTORY" in codes(result)
+
+
+# --- M5: spec / definition alignment ------------------------------------------
+
+
+def write_definition(repo, tools="Read, Grep", model="claude-sonnet-5-5", name="demo"):
+    (repo / "agents").mkdir(exist_ok=True)
+    path = repo / "agents" / f"{name}.md"
+    path.write_text(
+        f"---\nname: {name}\ndescription: Demo.\ntools: {tools}\nmodel: {model}\npermissionMode: default\n---\nYou are demo.\n"
+    )
+    return path
+
+
+def test_aligned_definition_passes(repo):
+    write_definition(repo)
+    assert validate_spec(write_spec(repo)).outcome is Outcome.PASSED
+
+
+def test_definition_tool_not_granted_in_spec(repo):
+    write_definition(repo, tools="Read, Grep, Bash")
+    result = validate_spec(write_spec(repo))
+    assert "DEFINITION_MISMATCH" in codes(result)
+    assert any("Bash" in f.message for f in result.findings)
+
+
+def test_definition_tool_absent_from_permissions_table(repo):
+    write_definition(repo, tools="Read, WebFetch")
+    assert "DEFINITION_MISMATCH" in codes(validate_spec(write_spec(repo)))
+
+
+def test_definition_model_family_must_match_spec(repo):
+    write_definition(repo, model="claude-opus-5-5")  # spec says sonnet
+    assert "DEFINITION_MISMATCH" in codes(validate_spec(write_spec(repo)))
+
+
+def test_implemented_requires_definition(repo):
+    fm = edit(VALID_FRONTMATTER, "status: specified", "status: implemented")
+    assert "MISSING_REFERENCE" in codes(validate_spec(write_spec(repo, fm)))
+
+
+def test_invalid_definition_reported(repo):
+    write_definition(repo, model="sonnet")  # alias: definition policy failure
+    assert "DEFINITION_INVALID" in codes(validate_spec(write_spec(repo)))

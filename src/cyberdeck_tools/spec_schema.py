@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import enum
 import re
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -160,6 +161,10 @@ def validate_spec(path: Path | str) -> Result:
     _check_values(data, path, result)
     _check_approvals(data, result)
     _check_references(data, path, result)
+    root = find_repo_root(path.parent)
+    if root is not None:
+        _check_approval_freshness(data, path, root, result)
+        _check_definition_alignment(data, path, root, result)
     return result
 
 
@@ -294,3 +299,98 @@ def _check_references(data: dict, path: Path, result: Result) -> None:
         for name in skills.get(key) or []:
             if isinstance(name, str) and name not in known:
                 result.fail("UNKNOWN_SKILL", f"skills.{key} {name!r} is not pinned in {MANIFEST}")
+
+
+# --- M5: approval freshness (E15) -------------------------------------------
+
+_APPROVALS_BLOCK_RE = re.compile(r"^approvals:\n(?:[ \t]+.*\n)*", re.M)
+_LIFECYCLE_LINE_RE = re.compile(r"^Lifecycle:.*\n", re.M)
+
+
+def _normalise_for_approval(text: str) -> str:
+    """Drop what the approval-recording commit legitimately changes."""
+    return _LIFECYCLE_LINE_RE.sub("", _APPROVALS_BLOCK_RE.sub("", text))
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+
+def _check_approval_freshness(data: dict, path: Path, root: Path, result: Result) -> None:
+    approvals = data.get("approvals")
+    record = approvals.get("design") if isinstance(approvals, dict) else None
+    revision = record.get("revision") if isinstance(record, dict) else None
+    if not isinstance(revision, str) or not REVISION_RE.match(revision):
+        return  # absent or malformed approvals are reported elsewhere
+    if _git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
+        result.block("NO_GIT_HISTORY", "not a git work tree; approval freshness not checked")
+        return
+    if _git(root, "cat-file", "-e", f"{revision}^{{commit}}").returncode != 0:
+        result.fail("APPROVED_REVISION_MISSING", f"approvals.design.revision {revision} is not a commit in this repository")
+        return
+    relpath = path.relative_to(root).as_posix()
+    approved = _git(root, "show", f"{revision}:{relpath}")
+    if approved.returncode != 0:
+        result.fail("STALE_APPROVAL", f"{relpath} did not exist at approved revision {revision}")
+        return
+    current = path.read_text(encoding="utf-8")
+    if _normalise_for_approval(approved.stdout) != _normalise_for_approval(current):
+        result.fail(
+            "STALE_APPROVAL",
+            f"spec changed since design approval at {revision} (beyond approvals and Lifecycle line); re-approval required",
+        )
+
+
+# --- M5: spec / definition alignment -----------------------------------------
+
+_NOT_GRANTED = "not granted"
+
+
+def permissions_table(body: str) -> dict[str, bool]:
+    """Map tool name -> granted, from the spec body's '## Permissions' table."""
+    section = re.search(r"^## Permissions\n(.*?)(?=^## |\Z)", body, flags=re.M | re.S)
+    tools: dict[str, bool] = {}
+    if not section:
+        return tools
+    for line in section.group(1).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Tool", "") or set(cells[0]) <= set("-: "):
+            continue
+        granted = not cells[2].lower().startswith(_NOT_GRANTED)
+        for name in (n.strip() for n in cells[0].split(",")):
+            if name:
+                tools[name] = granted
+    return tools
+
+
+def _check_definition_alignment(data: dict, path: Path, root: Path, result: Result) -> None:
+    from cyberdeck_tools.agent_definition import build_session_json  # avoid import cycle
+
+    name = data.get("name")
+    status = data.get("status")
+    if not isinstance(name, str):
+        return
+    definition = root / "agents" / f"{name}.md"
+    if not definition.is_file():
+        if status in LIFECYCLE and LIFECYCLE.index(status) >= LIFECYCLE.index("implemented"):
+            result.fail("MISSING_REFERENCE", f"status {status!r} requires agents/{name}.md")
+        return
+
+    built = build_session_json(definition)
+    if built.payload is None:
+        codes = ", ".join(f.code for f in built.findings)
+        result.fail("DEFINITION_INVALID", f"agents/{name}.md fails definition checks ({codes}); run `cyberdeck agent-json`")
+        return
+    agent = built.payload[name]
+
+    table = permissions_table(path.read_text(encoding="utf-8").split("\n---\n", 1)[-1])
+    for tool in agent.get("tools", []):
+        if tool not in table:
+            result.fail("DEFINITION_MISMATCH", f"definition tool {tool!r} has no row in the spec permissions table")
+        elif not table[tool]:
+            result.fail("DEFINITION_MISMATCH", f"definition tool {tool!r} is 'Not granted' in the spec permissions table")
+
+    alias = data.get("model")
+    model = agent.get("model", "")
+    if isinstance(alias, str) and not model.startswith(f"claude-{alias}-"):
+        result.fail("DEFINITION_MISMATCH", f"definition model {model!r} is not in the spec's {alias!r} family")
