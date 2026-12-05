@@ -7,7 +7,7 @@
 # Isolation: CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval (own login), only the named
 # skills staged (tree hashes verified against dependencies.yaml), auto-memory and
 # claude.ai connectors and account-synced plugins off, workspace without evaluations/, docs/learning/ or harness scripts.
-# Containment: "default" = --permission-mode default (headless denies anything that
+# Containment: "interactive" = the smoke-session.sh launcher rules; "default" = --permission-mode default (headless denies anything that
 # would prompt); "dontask" = --permission-mode dontAsk with allow rules scoped to the
 # workspace (Read/Edit; Glob/Grep inside the working directory need no rule), plus Skill,
 # WebSearch, WebFetch. Unscoped Glob/Grep are deliberately not allowed: they take a path.
@@ -38,7 +38,7 @@ done
 [[ "$id" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "ABORT: --id must match [A-Za-z0-9._-]+" >&2; exit 2; }
 [[ -f "$prompt_file" ]] || { echo "ABORT: --prompt-file missing" >&2; exit 2; }
 [[ "$mode" == main || "$mode" == delegated ]] || { echo "ABORT: --mode main|delegated" >&2; exit 2; }
-[[ "$containment" == default || "$containment" == dontask ]] || { echo "ABORT: --containment default|dontask" >&2; exit 2; }
+[[ "$containment" =~ ^(default|dontask|interactive)$ ]] || { echo "ABORT: --containment default|dontask|interactive" >&2; exit 2; }
 [[ -d "$eval_config" ]] || { echo "ABORT: $eval_config missing; owner must log in first" >&2; exit 3; }
 
 # 1. Stage exactly the named skills, verified against the pinned tree hashes.
@@ -88,6 +88,11 @@ if [[ "$containment" == dontask ]]; then
   # Delegated runs: the default parent may spawn only the ripperdoc subagent.
   delegate_rule=""; [[ "$mode" == delegated ]] && delegate_rule=',"Agent(ripperdoc)"'
   settings="$(printf '{"syncClaudeAiPlugins":false,"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill","WebSearch","WebFetch"%s]}}' "$ws" "$ws" "$delegate_rule")"
+elif [[ "$containment" == interactive ]]; then
+  # The interactive launcher's rules (smoke-session.sh): anything that would prompt the owner
+  # is denied headlessly, so a denial here means "would prompt" interactively.
+  perm_mode=default
+  settings="$(printf '{"syncClaudeAiPlugins":false,"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill"]}}' "$ws" "$ws")"
 else
   perm_mode=default
   settings='{"syncClaudeAiPlugins":false}'
