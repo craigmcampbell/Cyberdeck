@@ -305,6 +305,19 @@ def test_only_approvals_and_lifecycle_line_may_differ(repo):
     assert validate_spec(path).outcome is Outcome.PASSED
 
 
+def test_status_may_advance_after_approval(repo):
+    path = write_spec(repo)
+    write_definition(repo)
+    path.write_text(path.read_text().replace("status: specified", "status: implemented", 1))
+    assert "STALE_APPROVAL" not in codes(validate_spec(path))
+
+
+def test_other_frontmatter_change_is_still_stale(repo):
+    path = write_spec(repo)
+    path.write_text(path.read_text().replace("version: 0.1.0", "version: 0.2.0", 1))
+    assert "STALE_APPROVAL" in codes(validate_spec(path))
+
+
 def test_approved_revision_must_exist(repo):
     path = write_spec(repo)
     path.write_text(re.sub(r"revision: [0-9a-f]+", "revision: deadbee", path.read_text(), count=1))

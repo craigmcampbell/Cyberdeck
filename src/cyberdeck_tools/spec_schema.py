@@ -305,11 +305,15 @@ def _check_references(data: dict, path: Path, result: Result) -> None:
 
 _APPROVALS_BLOCK_RE = re.compile(r"^approvals:\n(?:[ \t]+.*\n)*", re.M)
 _LIFECYCLE_LINE_RE = re.compile(r"^Lifecycle:.*\n", re.M)
+# Lifecycle metadata (M5 Q69): status advances on evidence after approval and is guarded by
+# its own checks (released needs approvals.deployment; implemented+ needs the definition).
+_STATUS_LINE_RE = re.compile(r"^status:.*\n", re.M)
 
 
 def _normalise_for_approval(text: str) -> str:
-    """Drop what the approval-recording commit legitimately changes."""
-    return _LIFECYCLE_LINE_RE.sub("", _APPROVALS_BLOCK_RE.sub("", text))
+    """Drop lifecycle metadata: the approvals block, the status field and the Lifecycle line."""
+    text = _STATUS_LINE_RE.sub("", _APPROVALS_BLOCK_RE.sub("", text), count=1)
+    return _LIFECYCLE_LINE_RE.sub("", text)
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
@@ -337,7 +341,7 @@ def _check_approval_freshness(data: dict, path: Path, root: Path, result: Result
     if _normalise_for_approval(approved.stdout) != _normalise_for_approval(current):
         result.fail(
             "STALE_APPROVAL",
-            f"spec changed since design approval at {revision} (beyond approvals and Lifecycle line); re-approval required",
+            f"spec changed since design approval at {revision} (beyond approvals, status and Lifecycle line); re-approval required",
         )
 
 
