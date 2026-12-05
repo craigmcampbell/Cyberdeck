@@ -15,7 +15,7 @@ evaluation:
   suite: evaluations/ripperdoc/scenarios.md
 approvals:
   design: {date: 2026-12-05, revision: 0736079, by: owner}
-  deployment: null
+  deployment: {date: 2026-12-05, revision: 2647a8c, by: owner}
 ---
 # Ripperdoc — Agent specification
 Lifecycle: evaluated (agents/ripperdoc.md at 721f02a, sha256 prefix e99ab7565f82). Validated: deterministic checks pass and every permissions row cites verified enforcement (evaluations/ripperdoc/runs/2026-12-05-m5-interactive.md). Evaluated: full acceptance suite, 31 runs, all PASS with no critical failures (2026-12-05-m5-full-suite.md) plus the E16 interactive half. Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e, 682b3aa, 6f64d11, d87826b, and at 0736079 after the M5 regression slice, interactive containment rules and verified enforcement (design approval gate only; deployment approval pending M6).
