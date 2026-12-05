@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/ripperdoc/scenarios.md
 approvals:
-  design: {date: 2026-12-05, revision: 6f64d11, by: owner}
+  design: {date: 2026-12-05, revision: d87826b, by: owner}
   deployment: null
 ---
 # Ripperdoc — Agent specification
-Lifecycle: implemented (agents/ripperdoc.md; owner reviewed, loads in interactive and delegated modes per evaluations/ripperdoc/runs/ X1–X5). Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e after the permissions table was added, at 682b3aa after the template restructure and Opus model decision, and at 6f64d11 after the Discover→Design hand-off, frontier format and permission-mode rule (design approval gate only; no implementation or deployment approval).
+Lifecycle: implemented (agents/ripperdoc.md; owner reviewed, loads in interactive and delegated modes per evaluations/ripperdoc/runs/ X1–X5). Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e after the permissions table was added, at 682b3aa after the template restructure and Opus model decision, at 6f64d11 after the Discover→Design hand-off, frontier format and permission-mode rule, and at d87826b after the M4 skills and web-approval findings (design approval gate only; no implementation or deployment approval).
 
 ## Mission and use cases
 Help the owner choose, design, implement and audit purpose-built agents and skills with explicit boundaries, evidence, approvals and evaluation criteria. Teach the reasons for important design choices.
