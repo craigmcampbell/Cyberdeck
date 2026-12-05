@@ -34,6 +34,8 @@ runtime:
   observed_version: 2.1.332        # inspected 2026-12-05; not yet a tested version
   tested_version: null
 tooling:
-  status: deferred to M2 (ADR-0008 proposed)
-  observed_python: 3.15.2
-  observed_uv: 0.12.2
+  status: locked in uv.lock (ADR-0008 accepted)
+  requires_python: ">=3.13"
+  tested_python: [3.15.2, 3.13.5]
+  uv: 0.12.2
+  locked: {pyyaml: 6.0.4, pytest: 9.2.0}

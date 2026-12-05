@@ -1,0 +1,26 @@
+[project]
+name = "cyberdeck-tools"
+version = "0.1.0"
+description = "Deterministic validation and release tooling for Cyberdeck agent specifications."
+readme = "README.md"
+requires-python = ">=3.13"   # oldest locally testable version; see ADR-0008
+dependencies = [
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+cyberdeck = "cyberdeck_tools.cli:main"
+
+[build-system]
+# Matches installed uv 0.12.2; bump deliberately when uv is upgraded.
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
