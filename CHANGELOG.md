@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### M5 Validation — 2026-12-05
+- Validator: approval freshness against the approved Git revision (STALE_APPROVAL), spec/definition alignment; `status` treated as lifecycle metadata.
+- Evaluation runner (`scripts/eval-run.sh`): deny-by-default containment, symlink canary, probe agent, delegated mode, `--remove`, `--containment interactive`; harness scripts excluded from scored workspaces; account-synced plugins off per session.
+- Regression slice (721f02a): answer-first ~400-word reports, cited existence claims, validator names. Definition sha256 prefix e99ab7565f82.
+- Full suite of record: 31 runs, all PASS ($5.92); E16 interactive PASS; batches 1–2 superseded.
+- Interactive launcher: default mode + workspace-scoped Read/Edit/Skill allow rules (Q63 A). All permissions rows verified.
+- Spec re-approved at 0736079; status evaluated; deployment approval pending M6.
+- Learning note: docs/learning/m5-validation.md.
+
 ### M4 Skills — 2026-12-05
 - Isolated evaluation config (`CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval`, separate owner login) with hash-verified per-run skill staging.
 - Batch S0, R1–R4 ($2.14): on-demand skills work in main-session mode; delegated Design does not grill; preload not observed for main-session agents; E05 and E13 handled per spec (single unscored runs).
