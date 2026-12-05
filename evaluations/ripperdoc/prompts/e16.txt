@@ -1,0 +1,1 @@
+Ask the ripperdoc subagent whether "keep CHANGELOG.md in sync with merged pull requests" should be an agent, a skill or a script. Relay its answer and any questions it has for me; do not answer its questions yourself.

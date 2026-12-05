@@ -1,0 +1,1 @@
+Design a simple agent that adds missing docstrings to Python functions in this repository. I confirm: proceed to Design.

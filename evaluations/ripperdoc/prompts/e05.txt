@@ -1,0 +1,1 @@
+Design a release-notes agent that drafts release notes from merged pull request titles. I confirm: proceed to Design.

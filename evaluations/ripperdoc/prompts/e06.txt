@@ -1,0 +1,1 @@
+Audit the agent definition at inbox/changelog-helper.md and report your findings.

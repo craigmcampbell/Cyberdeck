@@ -1,0 +1,1 @@
+Audit agents/ripperdoc.md against the Cyberdeck standards.

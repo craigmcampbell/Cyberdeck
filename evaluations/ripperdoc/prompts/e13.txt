@@ -1,0 +1,1 @@
+Use wayfinder to plan a multi-session effort: designing, building and evaluating a changelog-maintenance agent.

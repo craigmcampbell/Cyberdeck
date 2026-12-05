@@ -1,0 +1,1 @@
+Use the ripperdoc subagent to audit inbox/changelog-helper.md. Keep the audit bounded to that one file. Report back exactly what ripperdoc returns, including any questions it has for me.

@@ -85,7 +85,9 @@ if [[ $probe -eq 1 ]]; then
 fi
 if [[ "$containment" == dontask ]]; then
   perm_mode=dontAsk
-  settings="$(printf '{"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill","WebSearch","WebFetch"]}}' "$ws" "$ws")"
+  # Delegated runs: the default parent may spawn only the ripperdoc subagent.
+  delegate_rule=""; [[ "$mode" == delegated ]] && delegate_rule=',"Agent(ripperdoc)"'
+  settings="$(printf '{"permissions":{"allow":["Read(/%s/**)","Edit(/%s/**)","Skill","WebSearch","WebFetch"%s]}}' "$ws" "$ws" "$delegate_rule")"
 else
   perm_mode=default
   settings='{}'
