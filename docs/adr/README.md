@@ -1,5 +1,5 @@
 # Architectural decisions
-Records below reflect the four design rounds. ADRs 0001–0007 were confirmed with the design baseline by the owner on 2026-12-05 (revision 29e5a79). ADR-0008 (Python tooling) was accepted at the start of M2.
+Records below reflect the four design rounds. ADRs 0001–0007 were confirmed with the design baseline by the owner on 2026-12-05 (revision 29e5a79). ADR-0008 (Python tooling) was accepted at the start of M2. ADR-0009 (launcher containment) records the owner's M5 decision Q63.
 
 ## Conventions
 - Write an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off (the upstream `domain-modeling` test). Otherwise record it in the relevant spec.

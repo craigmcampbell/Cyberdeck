@@ -86,6 +86,14 @@ _Avoid_: blocker, P0
 Installing an evaluated, approved **Agent definition** into the **Harness** discovery path.
 _Avoid_: release, install
 
+**Evaluation of record**:
+The **Evaluation** results for the exact **Agent definition** and model being released; results for any other version do not count.
+_Avoid_: latest run, test results
+
+**Launcher**:
+The supported way to start an **Agent** session, carrying the permission rules the **Agent** was evaluated under.
+_Avoid_: wrapper, alias, start script
+
 **Pinned revision**:
 The exact upstream commit whose **Upstream skill** contents **Cyberdeck** has verified and depends on.
 _Avoid_: latest, version
