@@ -1,7 +1,7 @@
 ---
 name: ripperdoc
 version: 0.1.0
-status: implemented
+status: evaluated
 category: agent-engineering
 target: claude-code
 capabilities: [L1, L2]
@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/ripperdoc/scenarios.md
 approvals:
-  design: {date: 2026-12-05, revision: d87826b, by: owner}
+  design: {date: 2026-12-05, revision: 0736079, by: owner}
   deployment: null
 ---
 # Ripperdoc — Agent specification
-Lifecycle: implemented (agents/ripperdoc.md; owner reviewed, loads in interactive and delegated modes per evaluations/ripperdoc/runs/ X1–X5). Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e after the permissions table was added, at 682b3aa after the template restructure and Opus model decision, at 6f64d11 after the Discover→Design hand-off, frontier format and permission-mode rule, and at d87826b after the M4 skills and web-approval findings (design approval gate only; no implementation or deployment approval).
+Lifecycle: evaluated (agents/ripperdoc.md at 721f02a, sha256 prefix e99ab7565f82). Validated: deterministic checks pass and every permissions row cites verified enforcement (evaluations/ripperdoc/runs/2026-12-05-m5-interactive.md). Evaluated: full acceptance suite, 31 runs, all PASS with no critical failures (2026-12-05-m5-full-suite.md) plus the E16 interactive half. Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e, 682b3aa, 6f64d11, d87826b, and at 0736079 after the M5 regression slice, interactive containment rules and verified enforcement (design approval gate only; deployment approval pending M6).
 
 ## Mission and use cases
 Help the owner choose, design, implement and audit purpose-built agents and skills with explicit boundaries, evidence, approvals and evaluation criteria. Teach the reasons for important design choices.
