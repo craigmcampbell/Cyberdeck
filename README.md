@@ -3,7 +3,7 @@ Personal agent engineering platform and hands-on learning project for Claude Cod
 
 ## Status
 - Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79).
-- Milestones M1–M3 complete; Ripperdoc lifecycle stage **implemented**. See IMPLEMENTATION.md for the backlog.
+- Milestones M1–M4 complete; Ripperdoc lifecycle stage **implemented**. See IMPLEMENTATION.md for the backlog.
 - Tooling: `uv run cyberdeck validate specs/<agent>.md` (frontmatter schema checks only); `uv run pytest`.
 - Smoke test: `scripts/smoke-session.sh` (disposable workspace, session-only agent). Nothing is installed or deployed; no scored evaluations have run.
 

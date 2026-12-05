@@ -4,3 +4,4 @@ Record one note per milestone: experiment, hypothesis, configuration, evidence, 
 - [M1 Foundation](m1-foundation.md) — 2026-12-05: skill provenance, duplicate installs, upstream behaviour conflicts.
 - [M2 Standards](m2-standards.md) — 2026-12-05: standards as enforceable rules, schema validator, regression rule in action.
 - [M3 Core](m3-core.md) — 2026-12-05: session-only loading, both modes exercised, permission-mode finding, workspace isolation.
+- [M4 Skills](m4-skills.md) — 2026-12-05: isolated eval config, on-demand vs preload, missing-skill handling.

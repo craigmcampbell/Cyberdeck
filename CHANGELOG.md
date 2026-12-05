@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M4 Skills — 2026-12-05
+- Isolated evaluation config (`CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval`, separate owner login) with hash-verified per-run skill staging.
+- Batch S0, R1–R4 ($2.14): on-demand skills work in main-session mode; delegated Design does not grill; preload not observed for main-session agents; E05 and E13 handled per spec (single unscored runs).
+- Spec: skills on demand (no `skills` field); WebSearch/WebFetch approval column matches runtime. Re-approved at d87826b.
+- dependencies.yaml: tested_revision f72828b, behaviour_tested smoke.
+- Learning note: docs/learning/m4-skills.md.
+
 ### M3 Core — 2026-12-05
 - agents/ripperdoc.md: explicit allowlist, pinned claude-opus-5-5, permissionMode default, no skills preload; prompt drafted with writing-for-agents.
 - `cyberdeck agent-json` (session-only `--agents` JSON, policy checks) and `scripts/smoke-session.sh` (fail-fast disposable workspace without evaluations/, `--permission-mode default`). 54 tests on Python 3.15.2 and 3.13.5.
