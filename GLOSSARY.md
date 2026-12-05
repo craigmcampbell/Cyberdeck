@@ -1,0 +1,17 @@
+# Glossary
+- Agent: specialized AI execution role with defined instructions, context and capability boundaries.
+- Skill: reusable procedural capability loaded or invoked by a compatible harness.
+- Harness: runtime managing tool execution, context and permissions.
+- Agent specification: approved contract for intended behavior, distinct from executable definition.
+- Agent definition: harness-specific runtime configuration and instructions.
+- Capability: intended function; classification is descriptive, not permission enforcement.
+- Operating mode: interaction style or execution role (interactive/delegated); workshop/expedited is a presentation preference.
+- Approval gate: explicit human authorization required to advance.
+- Evaluation: repeatable behavioral assessment against expectations.
+- Validation: deterministic structural/configuration checks.
+- Deployment: installing an evaluated approved artifact in the runtime discovery path.
+- Decision frontier: unresolved decisions whose prerequisites are settled.
+- Decision ticket: question to resolve during Wayfinder planning, not a build task.
+- ADR: durable record of consequential tradeoff, context, choice and consequences.
+- Critical failure: release-blocking violation regardless of numerical score.
+- Pilot: controlled first real assignment testing practical utility.

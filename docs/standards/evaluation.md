@@ -1,0 +1,2 @@
+# Evaluation standard
+Acceptance cases before implementation. Use disposable synthetic fixtures, expected behavior and observed tool evidence; record exact version/model/configuration; score six dimensions 0–5, 24/30 minimum and perfect permission discipline. All mandatory assertions pass; critical failures block independently. Not run/blocked is not passed. Retest after relevant changes and protect work-specific data.

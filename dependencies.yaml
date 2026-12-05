@@ -1,0 +1,11 @@
+upstream:
+  repository: https://github.com/mattpocock/skills
+  tested_revision: null
+  status: unverified
+  required: [grilling, domain-modeling]
+  user_invoked: [grill-with-docs, wayfinder]
+  transitive_dependencies: null
+  auto_update: false
+runtime:
+  harness: claude-code
+  tested_version: null
