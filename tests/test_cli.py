@@ -3,11 +3,9 @@ import pytest
 from cyberdeck_tools import cli
 
 
-def test_validate_reports_not_run_never_pass(capsys):
-    code = cli.main(["validate", "specs/ripperdoc.md"])
-    assert code == cli.EXIT_NOT_RUN
-    assert code != cli.EXIT_PASSED
-    assert capsys.readouterr().out.startswith("NOT RUN:")
+def test_exit_codes_are_distinct():
+    codes = [cli.EXIT_PASSED, cli.EXIT_FAILED, cli.EXIT_USAGE, cli.EXIT_NOT_RUN]
+    assert len(set(codes)) == len(codes)
 
 
 def test_subcommand_required():

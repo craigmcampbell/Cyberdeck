@@ -11,6 +11,7 @@ import sys
 from collections.abc import Sequence
 
 from cyberdeck_tools import __version__
+from cyberdeck_tools.spec_schema import Outcome, validate_spec
 
 EXIT_PASSED = 0
 EXIT_FAILED = 1
@@ -29,9 +30,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    # Schema checks arrive in M2 step 3, after the standards round.
-    print(f"NOT RUN: validate {args.path}: schema checks not implemented yet (M2 step 3)")
-    return EXIT_NOT_RUN
+    result = validate_spec(args.path)
+    print(f"{result.outcome.value} {args.path} (frontmatter schema checks only)")
+    for finding in result.findings:
+        print(f"  {'BLOCKED' if finding.blocking else finding.code}: {finding.message}")
+    return {
+        Outcome.PASSED: EXIT_PASSED,
+        Outcome.FAILED: EXIT_FAILED,
+        Outcome.BLOCKED: EXIT_NOT_RUN,
+    }[result.outcome]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
