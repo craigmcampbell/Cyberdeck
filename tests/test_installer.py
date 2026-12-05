@@ -25,7 +25,7 @@ def manifest_text(repo, **over):
     values = {
         "sha": sha(repo / "agents/demo.md"),
         "model": "claude-sonnet-5-5",
-        "design": re.search(r"design: \{date: [^,]+, revision: ([0-9a-f]+)", (repo / "specs/demo.md").read_text()).group(1),
+        "design": re.search(r"design: \{date: [^,]+, revision: '?([0-9a-f]+)", (repo / "specs/demo.md").read_text()).group(1),
         "harness": HARNESS,
     }
     values.update(over)
@@ -56,7 +56,7 @@ def release(repo):
 def approve_deployment(repo, revision=None):
     spec = repo / "specs/demo.md"
     revision = revision or git(repo, "rev-parse", "--short", "HEAD")
-    spec.write_text(spec.read_text().replace("deployment: null", f"deployment: {{date: 2026-12-06, revision: {revision}, by: owner}}"))
+    spec.write_text(spec.read_text().replace("deployment: null", f"deployment: {{date: 2026-12-06, revision: '{revision}', by: owner}}"))
     git(repo, "commit", "-qam", "record deployment approval")
     return revision
 

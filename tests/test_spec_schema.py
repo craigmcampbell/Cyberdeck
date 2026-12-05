@@ -81,7 +81,8 @@ def write_spec(repo, frontmatter=VALID_FRONTMATTER, name="demo", raw=None, body=
         git(repo, "add", "-A")
         git(repo, "commit", "-qm", "spec change")
         rev = git(repo, "rev-parse", "--short", "HEAD")
-        text = text.replace(f"revision: {PLACEHOLDER_REVISION}", f"revision: {rev}")
+        # Quoted: a short hash can be all digits or look like 1e23456, which YAML reads as a number.
+        text = text.replace(f"revision: {PLACEHOLDER_REVISION}", f"revision: '{rev}'")
         text = text.replace("Lifecycle: specified.", f"Lifecycle: specified. Approved at {rev}.")
         path.write_text(text)
         git(repo, "commit", "-qam", "record approval")
@@ -320,7 +321,7 @@ def test_other_frontmatter_change_is_still_stale(repo):
 
 def test_approved_revision_must_exist(repo):
     path = write_spec(repo)
-    path.write_text(re.sub(r"revision: [0-9a-f]+", "revision: deadbee", path.read_text(), count=1))
+    path.write_text(re.sub(r"revision: '?[0-9a-f]+'?", "revision: deadbee", path.read_text(), count=1))
     assert "APPROVED_REVISION_MISSING" in codes(validate_spec(path))
 
 
