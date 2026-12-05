@@ -2,10 +2,10 @@
 Personal agent engineering platform and hands-on learning project for Claude Code. Ripperdoc is its first agent.
 
 ## Status
-- Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79). Ripperdoc lifecycle stage: **specified**.
-- Milestones M1 (Foundation) and M2 (Standards) complete. See IMPLEMENTATION.md for the backlog.
+- Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79).
+- Milestones M1–M3 complete; Ripperdoc lifecycle stage **implemented**. See IMPLEMENTATION.md for the backlog.
 - Tooling: `uv run cyberdeck validate specs/<agent>.md` (frontmatter schema checks only); `uv run pytest`.
-- Nothing is installed or deployed. No agent definition exists yet; no evaluations have run.
+- Smoke test: `scripts/smoke-session.sh` (disposable workspace, session-only agent). Nothing is installed or deployed; no scored evaluations have run.
 
 ## Start here
 1. CLAUDE.md: development rules for working in this repo.

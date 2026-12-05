@@ -1,5 +1,5 @@
 # Implementation backlog
-Design confirmed 2026-12-05 (29e5a79). M1 and M2 complete (owner reviewed M1; M2 pending owner review); M3+ pending. Do not start a milestone without owner go-ahead; do not execute global deployment until separately approved.
+Design confirmed 2026-12-05 (29e5a79). M1–M3 complete; M4+ pending. Do not start a milestone without owner go-ahead; do not execute global deployment until separately approved.
 
 | Milestone | Tasks | Exit criteria |
 |---|---|---|

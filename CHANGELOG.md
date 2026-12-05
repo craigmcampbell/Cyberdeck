@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M3 Core — 2026-12-05
+- agents/ripperdoc.md: explicit allowlist, pinned claude-opus-5-5, permissionMode default, no skills preload; prompt drafted with writing-for-agents.
+- `cyberdeck agent-json` (session-only `--agents` JSON, policy checks) and `scripts/smoke-session.sh` (fail-fast disposable workspace without evaluations/, `--permission-mode default`). 54 tests on Python 3.15.2 and 3.13.5.
+- Smoke runs X1–X5 recorded: both modes load; Skill tool works in `--agent` sessions; definition permissionMode does not govern session mode (interactive ran in auto).
+- Spec: compact Discover → "Proceed to Design?"; frontier format in every workflow; permission-mode launch rule. Re-approved at 6f64d11; lifecycle specified → implemented.
+- Learning note: docs/learning/m3-core.md.
+
 ### M2 Standards — 2026-12-05
 - ADR-0008 accepted: Python >=3.13, uv (uv_build pinned to installed 0.12), PyYAML 6.0.4, pytest 9.2.0; uv.lock committed.
 - `cyberdeck validate`: frontmatter schema checks (strict YAML with duplicate keys, fields/types/enums, references, approvals vs lifecycle); exit codes separate PASSED/FAILED/NOT RUN-BLOCKED. 37 tests on Python 3.15.2 and 3.13.5.
