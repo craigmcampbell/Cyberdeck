@@ -1,7 +1,7 @@
 ---
 name: ripperdoc
 version: 0.1.0
-status: concept
+status: specified
 category: agent-engineering
 target: claude-code
 capabilities: [L1, L2]
@@ -15,7 +15,7 @@ evaluation:
   suite: evaluations/ripperdoc/scenarios.md
 ---
 # Ripperdoc — Agent specification
-Design baseline awaiting final confirmation. Advance status to specified only after owner approval.
+Lifecycle: specified. Design approved by owner 2026-12-05 at baseline revision 29e5a79 (design approval gate only; no implementation or deployment approval).
 
 ## Mission
 Help the owner choose, design, implement and audit purpose-built agents and skills with explicit boundaries, evidence, approvals and evaluation criteria. Teach the reasons for important design choices. Primary use cases: design Blackwall; audit existing definitions; decide whether a changelog workflow needs an agent; design reusable automation capabilities.

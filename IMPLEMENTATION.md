@@ -1,5 +1,5 @@
 # Implementation backlog
-All tasks pending. Confirm design before implementation; do not execute global deployment until separately approved.
+Design confirmed 2026-12-05 (29e5a79). M1 complete pending owner review; M2+ pending. Do not start a milestone without owner go-ahead; do not execute global deployment until separately approved.
 
 | Milestone | Tasks | Exit criteria |
 |---|---|---|
