@@ -1,5 +1,5 @@
 # ADR-0010 — Blackwall: No Live Access Beyond Read-Only GitHub
-Status: proposed
+Status: Accepted (with Blackwall design approval, 2026-12-05, 557bc8f)
 Date: 2026-12-05 (owner decisions Round 1 Q4, Round 7 Q38, Blackwall design)
 
 ## Context

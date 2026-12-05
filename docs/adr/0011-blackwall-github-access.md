@@ -1,5 +1,5 @@
 # ADR-0011 — Blackwall Reads GitHub Through a Read-Only, Org-Wide Token
-Status: proposed
+Status: Accepted (with Blackwall design approval, 2026-12-05, 557bc8f)
 Date: 2026-12-05 (owner decisions Round 3 Q21, Round 4 Q26–Q30, Round 5 Q32–Q35, Round 6 Q36, Round 7 Q38, Round 8 Q28 reopened with Q28a–e and Q42, Blackwall design)
 
 ## Context

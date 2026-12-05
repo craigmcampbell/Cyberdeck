@@ -9,6 +9,7 @@ Design confirmed 2026-12-05 (29e5a79). M1–M5 complete (Ripperdoc evaluated, re
 | M4 Skills | Verify grilling/domain-modeling, explicit grill-with-docs, optional local Markdown Wayfinder and transitive dependencies; test missing dependency | Actual supported paths and fallback behavior recorded; no invented invocations |
 | M5 Validation | Implement deterministic validator, permission test fixtures, manual suite, regression fixes | Required scenarios pass; actual runtime restrictions verified; no critical failures |
 | M6 Release/pilot | Prepare release diff, dry-run, backup and rollback; request deployment approval; install if approved; conduct Blackwall design interview | Versioned release, verified installed definition, first approved Blackwall spec, learning notes |
+| M7 Blackwall Build (pending owner go-ahead) | From specs/blackwall.md (approved 557bc8f): definition, launcher with `--strict-mcp-config` and the fail-closed repo-scope hook (`cyberdeck repo-scope-hook`), owner token probes P1/P2, report renderer slice; validate and evaluate B01–B22 | All permissions rows verified (incl. hook probes); suite passes; deployment approval requested separately |
 
 ## Python utility design (proposed)
 Use pathlib, argparse, hashlib, difflib, shutil, tempfile and PyYAML safe_load; pytest. Keep third-party requirements minimal. Commands: validate <path>, install <name> --dry-run (default), install <name> --apply (separate explicit human action), rollback <name> <backup> (explicit human action). No automated agent invocation needed.

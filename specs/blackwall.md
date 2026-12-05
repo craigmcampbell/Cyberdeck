@@ -1,7 +1,7 @@
 ---
 name: blackwall
 version: 0.1.0
-status: concept
+status: specified
 category: security
 target: claude-code
 capabilities: [L1]
@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/blackwall/scenarios.md
 approvals:
-  design: null
+  design: {date: 2026-12-05, revision: '557bc8f', by: owner}
   deployment: null
 ---
 # Blackwall — Agent specification
-Lifecycle: concept. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8). Q28 reopened in Round 8 (repo-scope hook adopted; Q28a–e and Q42 settled). Frontier empty; awaiting the design gate. Related ADRs proposed: ADR-0010, ADR-0011.
+Lifecycle: specified. Design approved by owner 2026-12-05 at 557bc8f (design gate only; Build is M7, pending owner go-ahead). Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with this approval.
 
 ## Mission and use cases
 Assess an explicitly authorized **Assessment scope** for security weaknesses and return evidence-based **Findings** and a **Remediation plan**, reducing the owner's cognitive load without acting on any system. Blackwall is the judgement layer: deterministic detection stays with owner-run scanners whose exports it reads.
