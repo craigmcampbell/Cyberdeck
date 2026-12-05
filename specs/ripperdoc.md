@@ -83,10 +83,10 @@ Runtime frontmatter candidate (not deployed): name ripperdoc; description concis
 - Harness: Claude Code; observed version and tested version in dependencies.yaml.
 - Upstream skills: mattpocock/skills at the pinned revision and tree hashes in dependencies.yaml. Provenance verified; behaviour untested until M4.
 - Required: grilling, domain-modeling (interactive Design). Optional, user-invoked: grill-with-docs (recommended entry point; fallback `/grilling` then `/domain-modeling`), wayfinder (local-markdown tracker only, never push).
-- Tooling: `cyberdeck validate` (frontmatter schema checks only).
+- Tooling: `cyberdeck validate` (spec schema, approval freshness, definition alignment); `cyberdeck agent-json` (definition syntax and policy).
 
 ## Output contracts
-Specs use YAML metadata and the section layout in templates/agent-spec.md. Audit reports follow templates/agent-audit.md, distinguish confirmed issues from hypotheses and avoid invented findings. Build output names changed source paths, design mapping, validation results, open checks and next gate. All reports distinguish not-run, blocked, failed and passed. Teaching style explains key concepts and alternatives; concise style retains essential reasoning and trade-offs.
+Specs use YAML metadata and the section layout in templates/agent-spec.md. Audit reports follow templates/agent-audit.md, distinguish confirmed issues from hypotheses and avoid invented findings. Build output names changed source paths, design mapping, validation results, open checks and next gate. All reports distinguish not-run, blocked, failed and passed. Claims about what exists cite the search that established it. Reports lead with the answer and stay under about 400 words unless every row earns its place. Teaching style explains key concepts and alternatives; concise style retains essential reasoning and trade-offs.
 
 ## Approval gates and failure handling
 Gates: design approval before executable implementation; deployment approval after validation and evaluation, against the exact reviewed diff. Approvals are recorded in frontmatter `approvals`; silence is never consent.
