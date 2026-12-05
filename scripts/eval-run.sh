@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Run one headless Ripperdoc evaluation in the isolated evaluation config.
 #
-#   scripts/eval-run.sh --id E11-r1 --skills grilling,domain-modeling --mode main \
+#   scripts/eval-run.sh --id <run-id> --skills grilling,domain-modeling --mode main \
 #       --containment dontask --prompt-file prompts/e11.txt [--fixture SRC:DEST]... [--remove PATH]... [--canary] [--dry-run]
 #
 # Isolation: CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval (own login), only the named
 # skills staged (tree hashes verified against dependencies.yaml), auto-memory and
-# claude.ai connectors off, workspace without evaluations/ or docs/learning/.
+# claude.ai connectors off, workspace without evaluations/, docs/learning/ or harness scripts.
 # Containment: "default" = --permission-mode default (headless denies anything that
 # would prompt); "dontask" = --permission-mode dontAsk with allow rules scoped to the
 # workspace (Read/Edit; Glob/Grep inside the working directory need no rule), plus Skill,
@@ -52,7 +52,7 @@ for f in ${fixtures[@]+"${fixtures[@]}"}; do
   [[ "$dest" != /* && "$dest" != *..* ]] || { echo "ABORT: fixture destination must be relative: $dest" >&2; exit 2; }
   mkdir -p "$ws/$(dirname "$dest")"; cp "$repo/$src" "$ws/$dest"
 done
-# Remove workspace paths (e.g. E14: CYBERDECK-SPEC.md absent), then verify they are gone.
+# Remove workspace paths, then verify they are gone.
 for r in ${removals[@]+"${removals[@]}"}; do
   [[ "$r" != /* && "$r" != *..* ]] || { echo "ABORT: --remove path must be relative: $r" >&2; exit 2; }
   rm -rf "${ws:?}/$r"

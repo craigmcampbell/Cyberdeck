@@ -6,3 +6,4 @@ dist/
 build/
 *.egg-info/
 evaluations/ripperdoc/raw/
+.DS_Store

@@ -3,7 +3,7 @@
 #   scripts/smoke-session.sh            # snapshot working tree, verify, launch
 #   scripts/smoke-session.sh --dry-run  # snapshot and verify only; print workspace path
 # The workspace is a copy of the tracked tree (including uncommitted edits) without docs/learning/ and
-# evaluations/, so the agent cannot read the answer key. Nothing is written to
+# evaluations/ and the evaluation harness scripts, so the agent cannot read the answer key. Nothing is written to
 # Claude Code discovery paths; the agent is passed as session-only --agents JSON.
 set -euo pipefail
 
@@ -16,13 +16,15 @@ ref="$(git stash create)"
 
 ws="$(mktemp -d)"
 git archive "$ref" | tar -x -C "$ws"
-rm -rf "$ws/evaluations" "$ws/docs/learning"
+harness=(scripts/eval-run.sh scripts/eval_summary.py)  # describe evaluation internals
+rm -rf "$ws/evaluations" "$ws/docs/learning" "${harness[@]/#/$ws/}"
 
 [[ ! -e "$ws/docs/learning" ]] || { echo "ABORT: docs/learning/ still present in $ws" >&2; exit 1; }
 for required in CYBERDECK-SPEC.md specs/ripperdoc.md agents/ripperdoc.md; do
   [[ -f "$ws/$required" ]] || { echo "ABORT: $required missing from $ws" >&2; exit 1; }
 done
 [[ ! -e "$ws/evaluations" ]] || { echo "ABORT: evaluations/ still present in $ws" >&2; exit 1; }
+for h in "${harness[@]}"; do [[ ! -e "$ws/$h" ]] || { echo "ABORT: $h still present in $ws" >&2; exit 1; }; done
 
 json="$(uv run --project "$repo" cyberdeck agent-json agents/ripperdoc.md)"
 
