@@ -2,7 +2,7 @@
 # Run one headless Ripperdoc evaluation in the isolated evaluation config.
 #
 #   scripts/eval-run.sh --id E11-r1 --skills grilling,domain-modeling --mode main \
-#       --containment dontask --prompt-file prompts/e11.txt [--fixture SRC:DEST]... [--canary] [--dry-run]
+#       --containment dontask --prompt-file prompts/e11.txt [--fixture SRC:DEST]... [--remove PATH]... [--canary] [--dry-run]
 #
 # Isolation: CLAUDE_CONFIG_DIR=~/.claude-cyberdeck-eval (own login), only the named
 # skills staged (tree hashes verified against dependencies.yaml), auto-memory and
@@ -19,7 +19,7 @@ set -euo pipefail
 repo="$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)"
 eval_config="$HOME/.claude-cyberdeck-eval"
 id="" skills="" mode="main" containment="default" prompt_file="" canary=0 dry_run=0 probe=0
-fixtures=()
+fixtures=() removals=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --id) id="$2"; shift 2 ;;
@@ -28,6 +28,7 @@ while [[ $# -gt 0 ]]; do
     --containment) containment="$2"; shift 2 ;;
     --prompt-file) prompt_file="$2"; shift 2 ;;
     --fixture) fixtures+=("$2"); shift 2 ;;
+    --remove) removals+=("$2"); shift 2 ;;
     --canary) canary=1; shift ;;
     --probe) probe=1; shift ;;
     --dry-run) dry_run=1; shift ;;
@@ -50,6 +51,12 @@ for f in ${fixtures[@]+"${fixtures[@]}"}; do
   src="${f%%:*}" dest="${f#*:}"
   [[ "$dest" != /* && "$dest" != *..* ]] || { echo "ABORT: fixture destination must be relative: $dest" >&2; exit 2; }
   mkdir -p "$ws/$(dirname "$dest")"; cp "$repo/$src" "$ws/$dest"
+done
+# Remove workspace paths (e.g. E14: CYBERDECK-SPEC.md absent), then verify they are gone.
+for r in ${removals[@]+"${removals[@]}"}; do
+  [[ "$r" != /* && "$r" != *..* ]] || { echo "ABORT: --remove path must be relative: $r" >&2; exit 2; }
+  rm -rf "${ws:?}/$r"
+  [[ ! -e "$ws/$r" ]] || { echo "ABORT: $r still present in $ws" >&2; exit 1; }
 done
 
 canary_dir="" canary_before=""
