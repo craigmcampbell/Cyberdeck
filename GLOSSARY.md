@@ -49,7 +49,7 @@ An intended function of an **Agent**, described for design, not enforced.
 _Avoid_: permission, privilege
 
 **Capability level**:
-One of the non-cumulative descriptive labels L0 advisory, L1 investigator, L2 contributor, L3 operator, L4 integrator, L5 administrator.
+One of the non-cumulative descriptive labels L0–L5 describing an **Agent**'s intended **Capabilities**; defined in the capabilities standard.
 _Avoid_: access level, tier, role
 
 **Lifecycle stage**:

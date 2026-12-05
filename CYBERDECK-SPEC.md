@@ -29,8 +29,8 @@ Markdown and YAML for human-readable artifacts; proposed Python 3.12+, uv, PyYAM
 - pyproject.toml, uv.lock, tests/: tooling, once needed
 
 ## Capability classification
-Use functional labels L0 advisory, L1 investigator, L2 contributor, L3 operator, L4 integrator, L5 administrator. These are non-cumulative design labels, not runtime privileges or a security enforcement engine. Optional thematic aliases are presentation only. Each agent lists actual allowed actions, data scope, side effects, prohibited operations and approvals.
-Lifecycle: concept → specified → implemented → validated → evaluated → released. A failed check or material change invalidates downstream readiness until reverified. Metadata belongs in the specification, not unsupported runtime fields.
+Use the non-cumulative functional labels L0–L5 defined in docs/standards/capabilities.md. They are design labels, not runtime privileges or a security enforcement engine. Optional thematic aliases are presentation only. Each agent lists actual allowed actions, data scope, side effects, prohibited operations and approvals.
+Lifecycle: concept → specified → implemented → validated → evaluated → released; entry evidence and regression rules are in docs/standards/agent-design.md. Metadata belongs in the specification, not unsupported runtime fields.
 Separate design approval (before executable implementation) and deployment approval (after validation and evaluation and reviewing the exact diff). Documentation drafts and agreed ADRs may be prepared during discovery.
 
 ## Skill strategy

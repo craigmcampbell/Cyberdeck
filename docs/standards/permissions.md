@@ -1,2 +1,12 @@
 # Permissions standard
-L0 advisory; L1 investigator; L2 contributor; L3 operator; L4 integrator; L5 administrator. Non-cumulative descriptive categories, not enforcement. For each tool specify action, path/resource scope, data sensitivity, write/execution/network side effects, approvals and prohibited targets. Use least privilege and runtime restrictions; tool lists are not path sandboxing. Test effective permissions in both primary-agent and delegated sessions. Never grant broad shell or external mutations merely because a skill requests it. See https://code.claude.com/docs/en/permissions and https://code.claude.com/docs/en/sub-agents; verify installed version.
+Capability levels describe intent ([capabilities.md](capabilities.md)); permissions are the actual tool grants and runtime controls. This standard governs the latter.
+
+## Requirements
+- Every spec has a **permissions table** with one row per tool: action, path/resource scope, data sensitivity, side effects (write/execute/network), approval required, prohibited targets, enforcement.
+- Each row is justified by a listed capability level.
+- Least privilege. Tool allowlists are not path sandboxing: state how scope is actually enforced (permission rules, sandbox, hooks) or mark enforcement `unverified`.
+- A spec cannot reach `validated` while any row's enforcement is `unverified`.
+- Test effective permissions in both interactive (primary agent) and delegated (subagent) sessions; they can differ.
+- Never grant broad shell or external mutations because a skill requests it.
+
+References: https://code.claude.com/docs/en/permissions and https://code.claude.com/docs/en/sub-agents. Verify against the installed Claude Code version recorded in dependencies.yaml.

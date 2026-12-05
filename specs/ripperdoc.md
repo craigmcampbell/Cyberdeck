@@ -13,6 +13,9 @@ skills:
 evaluation:
   strategy: manual
   suite: evaluations/ripperdoc/scenarios.md
+approvals:
+  design: {date: 2026-12-05, revision: 29e5a79, by: owner}
+  deployment: null
 ---
 # Ripperdoc — Agent specification
 Lifecycle: specified. Design approved by owner 2026-12-05 at baseline revision 29e5a79 (design approval gate only; no implementation or deployment approval).
@@ -40,6 +43,19 @@ Identify task and mode; resolve configured workspace; load CLAUDE.md and relevan
 ## Runtime design and authority
 Candidate model Sonnet; compare later with same fixtures. Candidate tools Read, Glob, Grep, Write, Edit, WebSearch, WebFetch where available; scope file writes to development workspace through actual runtime controls. Read external paths only explicitly authorized; redact secrets from research queries. Bash and Agent are initially absent for delegated audit or enabled only for a specifically reviewed workflow with compatible runtime controls; no blanket permissions, arbitrary shell, installs, git pushes, external mutations or MCP by default. Research delegation can be done by the parent if not available. Use default permission mode; never bypass approval prompts. Test both interactive and delegated paths; primary-agent behavior may differ from subagent behavior. Tool allowlists alone do not establish path containment. Verify sandbox and permission settings, hooks if needed; block release if boundaries cannot be enforced. Installation performed separately.
 Runtime frontmatter candidate (not deployed): name ripperdoc; description concise routing guidance; model sonnet; tools explicit verified allowlist; permissionMode default; skills grilling and domain-modeling if compatible. User invokes grill-with-docs and wayfinder explicitly; these are not preloaded as automatic skills. Check installed Claude version, skill invocation and full dependency chain before selecting final settings.
+
+## Permissions
+Justified by capability levels L1 (investigate) and L2 (contribute); see docs/standards/capabilities.md and permissions.md. Enforcement is `unverified` until M3/M5 observe it in both operating modes; the spec cannot reach `validated` before then.
+
+| Tool | Level | Action | Scope | Data sensitivity | Side effects | Approval | Prohibited targets | Enforcement |
+|---|---|---|---|---|---|---|---|---|
+| Read, Glob, Grep | L1 | Read and search files | Configured workspace; other paths only when explicitly authorized per task | Workspace design docs; may meet secrets in fixtures | None | None inside workspace; owner authorization for external paths | Home-directory scans, credential stores, unrelated personal or employer files | unverified |
+| Write, Edit | L2 | Create or modify files for review | Configured workspace only | Design and definition sources | Local file writes | Design workflow: approved spec in place; Build: approved spec | Paths outside workspace incl. via symlink, `~/.claude/agents/`, upstream skill folders | unverified |
+| WebSearch, WebFetch | L1 | Research public documentation | Public web | Queries must be redacted | Outbound network reads | None | Private URLs, queries containing secrets or workplace data | unverified |
+| Skill | L1/L2 | Use grilling and domain-modeling in interactive Design | Pinned revision in dependencies.yaml | As for Read/Write | As for the skill's own tool use | As above | Skills that push, install or mutate external systems | unverified |
+| Bash | — | Not granted | — | — | — | Separate reviewed workflow only | All | unverified |
+| Agent | — | Not granted; parent performs research delegation | — | — | — | Separate reviewed workflow only | All | unverified |
+| MCP tools | — | Not granted | — | — | — | — | All | unverified |
 
 ## Output conventions
 Spec uses YAML metadata and Markdown sections: mission, use cases, non-goals, requirements, workflows, context, permissions, dependencies, output contracts, gates, failure handling, acceptance tests, ADR links. Audit reports distinguish confirmed issues from hypotheses, avoid invented findings. Build output names changed source paths, design mapping, validation results, open checks, next gate. All reports distinguish not-run, blocked, failed and passed.

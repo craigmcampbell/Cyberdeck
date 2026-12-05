@@ -12,4 +12,4 @@ Separate design and deployment gates, scoped tools and L0–L5 functional labels
 Reject unrestricted tooling and prompt-only enforcement.
 
 ## Consequences
-Test actual restrictions; aliases presentation only.
+Test actual restrictions; aliases presentation only. Level definitions: docs/standards/capabilities.md.
