@@ -1,6 +1,6 @@
 # Cyberdeck — Platform Specification
 Version: 0.1.0 (design baseline) | 2026-12-05
-Status: design confirmed by owner 2026-12-05 at revision 29e5a79; M1 Foundation in progress. ADR-0008 remains proposed.
+Status: design confirmed by owner 2026-12-05 at revision 29e5a79; M1 and M2 complete; ADR-0008 accepted.
 
 ## Purpose
 A personal, Git-versioned agent engineering platform for Claude Code. Ripperdoc is its first agent; Blackwall is the first pilot. Reduce engineering leadership cognitive load across security, SOC 2 technical readiness, DevOps, observability, automation and delivery. This is also a hands-on learning project.
