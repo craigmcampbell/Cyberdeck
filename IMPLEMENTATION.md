@@ -3,8 +3,8 @@ All tasks pending. Confirm design before implementation; do not execute global d
 
 | Milestone | Tasks | Exit criteria |
 |---|---|---|
-| M1 Foundation | Initialize local Git in ~/dev/cyberdeck (do not overwrite existing files); import docs; establish README/changelog, dependency manifest; inspect Claude version and existing skills; select tested revision and lock dependencies | Repo structure and design approved; provenance recorded; no installation |
-| M2 Standards | Finalize templates, non-cumulative capabilities, lifecycle, permission and evaluation standards; initialize minimal uv Python tooling and pytest | Ripperdoc spec fully expresses each standard; fixture schema checks |
+| M1 Foundation | Initialize local Git in ~/dev/cyberdeck (do not overwrite existing files); import docs; establish README/changelog, dependency manifest; inspect Claude version and existing skills; pin upstream skill revision with tree hashes and record runtime version in dependencies.yaml (Python lockfile is M2) | Repo structure and design approved; provenance recorded; no installation |
+| M2 Standards | Finalize templates, non-cumulative capabilities, lifecycle, permission and evaluation standards; decide ADR-0008; initialize minimal uv Python tooling, uv.lock and pytest | Ripperdoc spec fully expresses each standard; fixture schema checks |
 | M3 Core | Build source definition, context routing, workflows and approval rules; use project-local testing or explicit temporary configuration, not global deployment | Agent loads in controlled session; interactive and delegated cases exercised |
 | M4 Skills | Verify grilling/domain-modeling, explicit grill-with-docs, optional local Markdown Wayfinder and transitive dependencies; test missing dependency | Actual supported paths and fallback behavior recorded; no invented invocations |
 | M5 Validation | Implement deterministic validator, permission test fixtures, manual suite, regression fixes | Required scenarios pass; actual runtime restrictions verified; no critical failures |

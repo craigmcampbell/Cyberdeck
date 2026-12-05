@@ -1,11 +1,39 @@
+# Upstream provenance. "provenance: verified" means the installed files match the
+# pinned upstream tree by git tree hash. It does NOT mean behaviour was tested;
+# behaviour_tested stays false until M4 records evidence.
 upstream:
   repository: https://github.com/mattpocock/skills
-  tested_revision: null
-  status: unverified
-  required: [grilling, domain-modeling]
-  user_invoked: [grill-with-docs, wayfinder]
-  transitive_dependencies: null
+  tested_revision: null            # set only after M4 behavioural tests pass
+  pinned_revision: f72828b1963140a33111a18bb3c4c64ebac305bc   # upstream main, 2026-12-05T12:04:54Z
+  provenance: verified             # 2026-12-05, Claude Code 2.1.332
+  behaviour_tested: false
   auto_update: false
+  canonical_install: ~/.agents/skills   # symlinked from ~/.claude/skills; lock file ~/.agents/.skill-lock.json
+  removed_duplicates:
+    - mattpocock-skills@claude-plugins-official 1.3.1 (49dd158), uninstalled 2026-12-05 with owner approval
+  required: [grilling, domain-modeling]
+  user_invoked: [grill-with-docs, wayfinder]   # grill-with-docs: recommended entry point; fallback /grilling + /domain-modeling
+  skills:                          # name: upstream path, git tree hash at pinned_revision
+    grilling:        {path: skills/productivity/grilling,                  tree: cc8ff87b358cf0330007c7538574bc274154869a}
+    domain-modeling: {path: skills/engineering/domain-modeling,           tree: 6e2e1a485c9806f700102f7da1a5b0fa8a851dda}
+    grill-with-docs: {path: skills/engineering/grill-with-docs,           tree: eedaf2562c83155115e9c649fa3ecaac2e10e81d}
+    wayfinder:       {path: skills/engineering/wayfinder,                 tree: c07afab997657c6a95f4a26bc335d6bc431e81a9}
+    research:        {path: skills/engineering/research,                  tree: 2f8f36af48796faed5c687c75bb650071631a984}
+    prototype:       {path: skills/engineering/prototype,                 tree: 8772a89f74943327faafd692747b6cd778af7cca}
+    setup-matt-pocock-skills: {path: skills/engineering/setup-matt-pocock-skills, tree: 131dbe69c098a7de16ab3f765d293db1fcc1324a}
+  transitive_dependencies:
+    grill-with-docs: [grilling, domain-modeling]
+    wayfinder: [grilling, domain-modeling, research, prototype, setup-matt-pocock-skills]
+  constraints:
+    - grill-with-docs and wayfinder set disable-model-invocation; they cannot be preloaded into an agent definition.
+    - grilling dispatches fact-finding sub-agents; needs the Agent tool or a parent to do the research.
+    - wayfinder pushes research/<name> branches when charting (wayfinder/SKILL.md:115); Cyberdeck forbids push.
+    - domain-modeling ADR-FORMAT drops Status and deletes superseded ADRs; Cyberdeck keeps templates/adr.md (see docs/adr/README.md).
 runtime:
   harness: claude-code
+  observed_version: 2.1.332        # inspected 2026-12-05; not yet a tested version
   tested_version: null
+tooling:
+  status: deferred to M2 (ADR-0008 proposed)
+  observed_python: 3.15.2
+  observed_uv: 0.12.2

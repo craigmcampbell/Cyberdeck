@@ -11,7 +11,7 @@ Claude Code is the sole initial runtime. Agents remain independent of Ripperdoc 
 Use a lean core agent, on-demand standards/templates and documented, version-tracked upstream skills. Keep personal and employer contexts separate; no credentials or company-specific data in global definitions, shared logs, tests or source repo.
 
 ## Technology
-Markdown and YAML for human-readable artifacts; proposed Python 3.12+, uv, PyYAML and pytest for deterministic tooling; shell wrappers optional. No dependency or tool is installed automatically. Finalize exact versions and lockfile during milestone 1. Avoid TypeScript unless a concrete future requirement warrants it.
+Markdown and YAML for human-readable artifacts; proposed Python 3.12+, uv, PyYAML and pytest for deterministic tooling; shell wrappers optional. No dependency or tool is installed automatically. Milestone 1 pins upstream skills and records the runtime version in dependencies.yaml; the Python project, exact versions and uv.lock are finalized in milestone 2 when ADR-0008 is decided. Avoid TypeScript unless a concrete future requirement warrants it.
 
 ## Layout
 - CLAUDE.md: development instructions and context map
@@ -36,10 +36,10 @@ Separate design approval (before executable implementation) and deployment appro
 ## Skill strategy
 Upstream: https://github.com/mattpocock/skills
 - grilling + domain-modeling: required for documented design workflow; research discoverable facts, ask only unresolved decisions, group independent choices, await confirmation.
-- grill-with-docs: user-invoked wrapper for the above; default interactive design entry point.
-- wayfinder: optional user-invoked planning for complex multi-session designs; use local Markdown tracking initially. Decision tickets are not implementation tasks.
+- grill-with-docs: user-invoked wrapper for the above; recommended entry point for interactive design sessions, not required. It adds no capability beyond grilling + domain-modeling, so its absence is reported with the equivalent fallback (`/grilling` then `/domain-modeling`) and never blocks the workflow.
+- wayfinder: optional user-invoked planning for complex multi-session designs. Use only the local-markdown tracker (`.scratch/`) and never push: research findings stay local, and the upstream step that pushes `research/<name>` branches is skipped. If wayfinder cannot run under those constraints it is treated as unavailable. Decision tickets are not implementation tasks.
 - writing-for-agents and to-spec: evaluate for later adoption; research, prototype and handoff optional later.
-Do not duplicate upstream prompt text or silently edit upstream dependencies. Pin tested revision, record source, exact skill IDs and transitive dependencies, and retest after updates. No revision has been tested yet. If required skill is missing, surface it, block the affected workflow or obtain explicit approval for a documented equivalent manual process. Never claim a skill ran without evidence. Optional skills may be omitted with notice.
+Do not duplicate upstream prompt text or silently edit upstream dependencies. Pin the revision, record source, exact skill IDs, tree hashes and transitive dependencies, and retest after updates. Provenance of the pinned revision is verified; no revision has been behaviourally tested yet (see dependencies.yaml). If required skill is missing, surface it, block the affected workflow or obtain explicit approval for a documented equivalent manual process. Never claim a skill ran without evidence. Optional skills may be omitted with notice.
 References: https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md ; https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/SKILL.md ; https://github.com/mattpocock/skills/blob/main/skills/engineering/wayfinder/SKILL.md ; https://code.claude.com/docs/en/sub-agents ; https://code.claude.com/docs/en/permissions
 
 ## Roadmap

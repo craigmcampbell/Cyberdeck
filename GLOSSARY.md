@@ -1,17 +1,109 @@
-# Glossary
-- Agent: specialized AI execution role with defined instructions, context and capability boundaries.
-- Skill: reusable procedural capability loaded or invoked by a compatible harness.
-- Harness: runtime managing tool execution, context and permissions.
-- Agent specification: approved contract for intended behavior, distinct from executable definition.
-- Agent definition: harness-specific runtime configuration and instructions.
-- Capability: intended function; classification is descriptive, not permission enforcement.
-- Operating mode: interaction style or execution role (interactive/delegated); workshop/expedited is a presentation preference.
-- Approval gate: explicit human authorization required to advance.
-- Evaluation: repeatable behavioral assessment against expectations.
-- Validation: deterministic structural/configuration checks.
-- Deployment: installing an evaluated approved artifact in the runtime discovery path.
-- Decision frontier: unresolved decisions whose prerequisites are settled.
-- Decision ticket: question to resolve during Wayfinder planning, not a build task.
-- ADR: durable record of consequential tradeoff, context, choice and consequences.
-- Critical failure: release-blocking violation regardless of numerical score.
-- Pilot: controlled first real assignment testing practical utility.
+# Cyberdeck
+
+A personal, Git-versioned platform for designing, building, evaluating and releasing purpose-built **Agents** and **Skills**, which doubles as a hands-on agent engineering learning project.
+
+## Language
+
+### Platform and agents
+
+**Cyberdeck**:
+The owner's platform and canonical source repository for **Agent specifications**, **Agent definitions**, standards and evidence.
+_Avoid_: framework, harness
+
+**Ripperdoc**:
+The first **Agent**: it helps the owner discover, design, build, audit, validate and evaluate other **Agents** and **Skills**.
+_Avoid_: meta-agent, agent builder
+
+**Agent**:
+A specialized AI execution role with defined instructions, context and **Capability** boundaries.
+_Avoid_: bot, assistant
+
+**Skill**:
+A reusable procedural capability that a compatible **Harness** loads or that the user invokes.
+_Avoid_: plugin, prompt
+
+**Upstream skill**:
+A **Skill** maintained outside **Cyberdeck** and consumed at a **Pinned revision**, never edited in place.
+_Avoid_: vendored skill, third-party prompt
+
+**Harness**:
+The runtime that manages tool execution, context and permissions for an **Agent**.
+_Avoid_: platform, runner
+
+**Configured workspace**:
+The explicitly supplied path to the **Cyberdeck** checkout that an **Agent** works in; never discovered by scanning.
+_Avoid_: home directory, project root
+
+### Contracts and classification
+
+**Agent specification**:
+The approved contract for an **Agent**'s intended behaviour, kept separate from its **Agent definition**.
+_Avoid_: spec file, design doc
+
+**Agent definition**:
+The **Harness**-specific runtime configuration and instructions that realise an **Agent specification**.
+_Avoid_: agent file, config
+
+**Capability**:
+An intended function of an **Agent**, described for design, not enforced.
+_Avoid_: permission, privilege
+
+**Capability level**:
+One of the non-cumulative descriptive labels L0 advisory, L1 investigator, L2 contributor, L3 operator, L4 integrator, L5 administrator.
+_Avoid_: access level, tier, role
+
+**Lifecycle stage**:
+Where an **Agent specification** stands: concept, specified, implemented, validated, evaluated or released.
+_Avoid_: status, phase
+
+**Operating mode**:
+How an **Agent** is engaged: interactive (the owner converses with it directly) or delegated (a parent session hands it a bounded task).
+_Avoid_: workshop, expedited
+
+**Presentation style**:
+How much reasoning an **Agent** explains: teaching (concepts and alternatives) or concise (essential reasoning and trade-offs only); never changes **Approval gates**.
+_Avoid_: workshop, expedited, mode
+
+### Assurance and release
+
+**Approval gate**:
+An explicit human authorization required before work advances to the next **Lifecycle stage** or to **Deployment**.
+_Avoid_: sign-off, consent
+
+**Validation**:
+Deterministic structural and configuration checks of an **Agent specification** or **Agent definition**.
+_Avoid_: testing, evaluation
+
+**Evaluation**:
+Repeatable behavioural assessment of an **Agent** against expected outcomes.
+_Avoid_: validation, QA
+
+**Critical failure**:
+A violation that blocks release regardless of **Evaluation** score.
+_Avoid_: blocker, P0
+
+**Deployment**:
+Installing an evaluated, approved **Agent definition** into the **Harness** discovery path.
+_Avoid_: release, install
+
+**Pinned revision**:
+The exact upstream commit whose **Upstream skill** contents **Cyberdeck** has verified and depends on.
+_Avoid_: latest, version
+
+**Pilot**:
+A controlled first real assignment that tests an **Agent**'s practical usefulness after release.
+_Avoid_: trial, beta
+
+### Design workflow
+
+**Decision frontier**:
+The unresolved decisions whose prerequisites are already settled.
+_Avoid_: backlog, open questions
+
+**Decision ticket**:
+A question to resolve during planning, not a build task.
+_Avoid_: task, story
+
+**ADR**:
+A durable record of a consequential trade-off: its context, choice and consequences.
+_Avoid_: design note, decision log
