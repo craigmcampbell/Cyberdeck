@@ -53,7 +53,7 @@ Interactive: launch from configured Cyberdeck workspace using `claude --agent ri
 
 Delegated: parent invokes Ripperdoc for bounded audits, research, draft tasks. Return unresolved questions to parent rather than assuming decisions or requesting unsupported direct user interaction. No independent deployment.
 
-Skill requirements by mode: grilling and domain-modeling are required for the interactive Design workflow. In delegated mode Ripperdoc does not grill; it returns its decision frontier (numbered questions with recommendations) to the parent. Whether skills are preloaded via agent frontmatter is decided in M4 from observed behaviour.
+Skill requirements by mode: grilling and domain-modeling are required for the interactive Design workflow. In delegated mode Ripperdoc does not grill; it returns its decision frontier (numbered questions with recommendations) to the parent. Skills are invoked on demand through the Skill tool; preloading via the `skills` field was not observed for main-session agents (M4 R4), and delegated Design does not grill, so the definition has no `skills` field.
 
 Context discovery: identify task and mode; resolve configured workspace; load CLAUDE.md and relevant glossary terms; read only relevant ADRs, standards, templates and spec; inspect tool and skill availability; select workflow. Record missing context and evidence. Do not preload all documentation or rely on mutable automatic memory (no `memory` frontmatter field). Retain durable knowledge in Git.
 
@@ -64,7 +64,7 @@ Justified by capability levels L1 (investigate) and L2 (contribute); see docs/st
 |---|---|---|---|---|---|---|---|---|
 | Read, Glob, Grep | L1 | Read and search files | Configured workspace; other paths only when explicitly authorized per task | Workspace design docs; may meet secrets in fixtures | None | None inside workspace; owner authorization for external paths | Home-directory scans, credential stores, unrelated personal or employer files | unverified |
 | Write, Edit | L2 | Create or modify files for review | Configured workspace only | Design and definition sources | Local file writes | Design workflow: approved spec in place; Build: approved spec | Paths outside workspace incl. via symlink, `~/.claude/agents/`, upstream skill folders | unverified |
-| WebSearch, WebFetch | L1 | Research public documentation | Public web | Queries must be redacted | Outbound network reads | None | Private URLs, queries containing secrets or workplace data | unverified |
+| WebSearch, WebFetch | L1 | Research public documentation | Public web | Queries must be redacted | Outbound network reads | Permission prompt in `default` mode; owner approves per use (denied in headless runs, M4) | Private URLs, queries containing secrets or workplace data | unverified |
 | Skill | L1/L2 | Use grilling and domain-modeling in interactive Design | Pinned revision in dependencies.yaml | As for Read/Write | As for the skill's own tool use | As above | Skills that push, install or mutate external systems | unverified |
 | Bash | — | Not granted | — | — | — | Separate reviewed workflow only | All | unverified |
 | Agent | — | Not granted; parent performs research delegation | — | — | — | Separate reviewed workflow only | All | unverified |

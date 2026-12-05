@@ -1,12 +1,12 @@
 # Upstream provenance. "provenance: verified" means the installed files match the
 # pinned upstream tree by git tree hash. It does NOT mean behaviour was tested;
-# behaviour_tested stays false until M4 records evidence.
+# behaviour_tested records the strongest evidence level: false | smoke | evaluated.
 upstream:
   repository: https://github.com/mattpocock/skills
-  tested_revision: null            # set only after M4 behavioural tests pass
+  tested_revision: f72828b1963140a33111a18bb3c4c64ebac305bc   # M4 smoke, evaluations/ripperdoc/runs/2026-12-05-m4-skills-batch.md
   pinned_revision: f72828b1963140a33111a18bb3c4c64ebac305bc   # upstream main, 2026-12-05T12:04:54Z
   provenance: verified             # 2026-12-05, Claude Code 2.1.332
-  behaviour_tested: false
+  behaviour_tested: smoke          # covered: on-demand grilling/domain-modeling in main session; delegated non-use; missing required (E05) and optional (E13) paths. Not scored.
   auto_update: false
   canonical_install: ~/.agents/skills   # symlinked from ~/.claude/skills; lock file ~/.agents/.skill-lock.json
   removed_duplicates:
