@@ -6,3 +6,4 @@ Record one note per milestone: experiment, hypothesis, configuration, evidence, 
 - [M3 Core](m3-core.md) — 2026-12-05: session-only loading, both modes exercised, permission-mode finding, workspace isolation.
 - [M4 Skills](m4-skills.md) — 2026-12-05: isolated eval config, on-demand vs preload, missing-skill handling.
 - [M5 Validation](m5-validation.md) — 2026-12-05: deterministic gates, probe-agent containment tests, regression slice, interactive launcher rules.
+- [M6 Release and pilot](m6-release-pilot.md) — 2026-12-05: artifact identity across gates, installer/launcher, Blackwall design pilot.

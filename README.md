@@ -3,7 +3,7 @@ Personal agent engineering platform and hands-on learning project for Claude Cod
 
 ## Status
 - Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79).
-- Milestones M1–M5 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). M6 continues with the Blackwall design-only pilot. See IMPLEMENTATION.md.
+- Milestones M1–M6 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). Blackwall design approved (specified); its build is M7, pending owner go-ahead. See IMPLEMENTATION.md.
 - Tooling: `uv run cyberdeck validate specs/<agent>.md` (spec schema, approval freshness, definition alignment), `uv run cyberdeck agent-json agents/<agent>.md` (definition syntax and policy), `uv run pytest`.
 - Smoke test before installation: `scripts/smoke-session.sh [--canary]` (disposable workspace, session-only agent, launcher rules).
 

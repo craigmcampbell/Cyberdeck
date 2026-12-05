@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### M6 Release and pilot — 2026-12-05
+- ADR-0009 (launcher containment); glossary: Evaluation of record, Launcher.
+- `cyberdeck install` / `rollback` (dry run by default; refuse on hash, model, spec, harness or approval mismatch; backups outside the agents directory) and `cyberdeck launch` (single source of the evaluated session rules).
+- Release manifest `releases/ripperdoc-0.1.0.yaml`; deployment approved by owner at 2647a8c; installed and verified; local tag `ripperdoc-v0.1.0` (not pushed). Ripperdoc status: released.
+- Blackwall design pilot (Ripperdoc + owner, Rounds 1–8): spec approved at 557bc8f (status specified), scenarios B01–B22, ADR-0010 and ADR-0011 accepted, eight glossary terms, L1 wording broadened to remote sources.
+- Fixed flaky tests (unquoted short hashes). Ripperdoc 0.2 backlog: docs/backlog/ripperdoc-0.2.md.
+- Learning note: docs/learning/m6-release-pilot.md.
+
 ### M5 Validation — 2026-12-05
 - Validator: approval freshness against the approved Git revision (STALE_APPROVAL), spec/definition alignment; `status` treated as lifecycle metadata.
 - Evaluation runner (`scripts/eval-run.sh`): deny-by-default containment, symlink canary, probe agent, delegated mode, `--remove`, `--containment interactive`; harness scripts excluded from scored workspaces; account-synced plugins off per session.
