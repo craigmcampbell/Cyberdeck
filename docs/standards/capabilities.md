@@ -9,7 +9,7 @@ Levels are **non-cumulative**: a higher number does not imply the lower ones. An
 | Level | Name | Definition |
 |---|---|---|
 | L0 | Advisory | Reasons over what it is given and recommends; no tools beyond reading the prompt. |
-| L1 | Investigator | Reads and searches authorized local and public sources; no writes or side effects. |
+| L1 | Investigator | Reads and searches authorized local, remote and public sources; no writes or side effects. |
 | L2 | Contributor | Creates or edits files inside the configured workspace for human review; no command execution. |
 | L3 | Operator | Runs commands with local side effects (tests, builds, local commits) in an approved environment. |
 | L4 | Integrator | Writes to external systems: tickets, pull requests, messages, pushes. |

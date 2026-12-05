@@ -102,6 +102,40 @@ _Avoid_: latest, version
 A controlled first real assignment that tests an **Agent**'s practical usefulness after release.
 _Avoid_: trial, beta
 
+### Security assessment
+
+**Blackwall**:
+The **Agent** that assesses an **Assessment scope** for security weaknesses and recommends a **Remediation plan**; designed during **Ripperdoc**'s **Pilot**.
+_Avoid_: pilot agent, scanner, auditor
+
+**Assessment scope**:
+The explicitly authorized local artifacts and GitHub repositories **Blackwall** may read for one assessment.
+_Avoid_: target, environment, codebase
+
+**Repo-scope hook**:
+The fail-closed pre-call check that lets **Blackwall** reach only GitHub repositories in the authorized org, and denies everything else, including calls it cannot classify.
+_Avoid_: org filter, scope guard
+
+**Evidence request**:
+A list of specific evidence **Blackwall** needs but cannot reach, for the owner to review and supply.
+_Avoid_: data request, todo
+
+**Finding**:
+A claim that a specific security weakness exists, backed by cited evidence from the **Assessment scope**, with a severity and a confidence.
+_Avoid_: issue, vulnerability, alert
+
+**Hypothesis**:
+A suspected weakness whose evidence is incomplete or indirect; reported separately and never presented as a **Finding**.
+_Avoid_: potential finding, possible issue
+
+**Remediation plan**:
+A prioritized set of recommended fixes, each linked to the **Findings** it resolves.
+_Avoid_: action items, backlog, roadmap
+
+**Readiness signal**:
+**Blackwall**'s statement about one control in an owner-supplied control set: evidence observed, gap, or not assessable. Never an attestation of compliance.
+_Avoid_: compliant, pass, audit result
+
 ### Design workflow
 
 **Decision frontier**:
