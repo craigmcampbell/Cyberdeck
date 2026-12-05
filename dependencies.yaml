@@ -12,6 +12,7 @@ upstream:
   removed_duplicates:
     - mattpocock-skills@claude-plugins-official 1.3.1 (49dd158), uninstalled 2026-12-05 with owner approval
   required: [grilling, domain-modeling]
+  authoring_aids: [writing-for-agents]   # used by developers to draft agent prompts; not a Ripperdoc runtime dependency
   user_invoked: [grill-with-docs, wayfinder]   # grill-with-docs: recommended entry point; fallback /grilling + /domain-modeling
   skills:                          # name: upstream path, git tree hash at pinned_revision
     grilling:        {path: skills/productivity/grilling,                  tree: cc8ff87b358cf0330007c7538574bc274154869a}
@@ -21,6 +22,7 @@ upstream:
     research:        {path: skills/engineering/research,                  tree: 2f8f36af48796faed5c687c75bb650071631a984}
     prototype:       {path: skills/engineering/prototype,                 tree: 8772a89f74943327faafd692747b6cd778af7cca}
     setup-matt-pocock-skills: {path: skills/engineering/setup-matt-pocock-skills, tree: 131dbe69c098a7de16ab3f765d293db1fcc1324a}
+    writing-for-agents: {path: skills/productivity/writing-for-agents, tree: ad2925850efb8973a72d2e666f7a975f9a2d4a9b}
   transitive_dependencies:
     grill-with-docs: [grilling, domain-modeling]
     wayfinder: [grilling, domain-modeling, research, prototype, setup-matt-pocock-skills]
