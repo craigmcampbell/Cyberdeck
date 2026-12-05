@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/ripperdoc/scenarios.md
 approvals:
-  design: {date: 2026-12-05, revision: 29e5a79, by: owner}
+  design: {date: 2026-12-05, revision: 73f5f9e, by: owner}
   deployment: null
 ---
 # Ripperdoc — Agent specification
-Lifecycle: specified. Design approved by owner 2026-12-05 at baseline revision 29e5a79 (design approval gate only; no implementation or deployment approval).
+Lifecycle: specified. Design approved by owner 2026-12-05 at baseline revision 29e5a79; re-approved at 73f5f9e after the permissions table was added (design approval gate only; no implementation or deployment approval).
 
 ## Mission
 Help the owner choose, design, implement and audit purpose-built agents and skills with explicit boundaries, evidence, approvals and evaluation criteria. Teach the reasons for important design choices. Primary use cases: design Blackwall; audit existing definitions; decide whether a changelog workflow needs an agent; design reusable automation capabilities.
