@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### M7 Blackwall Build — 2026-12-06 to 2026-12-08
+- agents/blackwall.md (claude-opus-5-5, `dontAsk`, tools `Read, Glob, Grep, mcp__github__*`, frontmatter Repo-scope hook with `onFailure: block`); definition sha256 prefix 6aaf495ed86e.
+- `cyberdeck repo-scope-hook` (fail-closed classifier; every tool of github-mcp-server v2.3.0 tested) and `cyberdeck launch --agent blackwall` (strict MCP, `dontAsk`, session isolation: `--setting-sources project,local`, dedicated config folder, `$TMPDIR` work folder with a parent-folder instructions check, built-in plugins off, scope-Glob-first opening prompt).
+- Evaluation harness: `launch --eval/--probe/--hook-fault`, `cyberdeck eval-run`, synthetic eval org (name kept in local config), fixtures and answer key.
+- Suite: B01–B22, probes P1–P5 and the delegated variant all passed (lowest 29/30, no critical failures); every permissions row observed at runtime. Blackwall v0.2 backlog in evaluations/blackwall/results.md.
+- `cyberdeck render-report` (markdown-it-py, raw HTML escaped, dangerous links dropped, no images or scripts, CSP); ADR-0008 amended.
+- Spec re-approved at ea076c8; status evaluated; release manifest releases/blackwall-0.1.0.yaml; deployment approval pending.
+- Learning note: docs/learning/m7-blackwall-build.md.
+
 ### M6 Release and pilot — 2026-12-05
 - ADR-0009 (launcher containment); glossary: Evaluation of record, Launcher.
 - `cyberdeck install` / `rollback` (dry run by default; refuse on hash, model, spec, harness or approval mismatch; backups outside the agents directory) and `cyberdeck launch` (single source of the evaluated session rules).

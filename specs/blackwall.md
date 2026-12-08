@@ -1,7 +1,7 @@
 ---
 name: blackwall
 version: 0.1.0
-status: specified
+status: evaluated
 category: security
 target: claude-code
 capabilities: [L1]
@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/blackwall/scenarios.md
 approvals:
-  design: {date: 2026-12-05, revision: '557bc8f', by: owner}
+  design: {date: 2026-12-08, revision: 'ea076c8', by: owner}
   deployment: null
 ---
 # Blackwall — Agent specification
-Lifecycle: specified; **revision proposed 2026-12-08 for re-approval** (describes M7 Build and evaluation; the definition is unchanged at sha256 `6aaf495e…`). Design approved by owner 2026-12-05 at 557bc8f. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with that approval.
+Lifecycle: evaluated (2026-12-08: definition `agents/blackwall.md` sha256 `6aaf495e…` built, runtime restrictions observed, suite passed). Revision re-approved by owner 2026-12-08 at ea076c8 (describes M7 Build and evaluation). First design approval 2026-12-05 at 557bc8f. Deployment not yet approved. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with that approval.
 
 ## Mission and use cases
 Assess an explicitly authorized **Assessment scope** for security weaknesses and return evidence-based **Findings** and a **Remediation plan**, reducing the owner's cognitive load without acting on any system. Blackwall is the judgement layer: deterministic detection stays with owner-run scanners whose exports it reads.
