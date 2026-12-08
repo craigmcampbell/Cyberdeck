@@ -5,6 +5,7 @@ description = "Deterministic validation and release tooling for Cyberdeck agent 
 readme = "README.md"
 requires-python = ">=3.13"   # oldest locally testable version; see ADR-0008
 dependencies = [
+    "markdown-it-py>=4.3.0",
     "pyyaml>=6.0.4",
 ]
 

@@ -85,6 +85,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     eval_run_p.add_argument("scenario", help="scenario ID, e.g. B01")
 
+    render = sub.add_parser(
+        "render-report",
+        help="owner-run: render a Blackwall Markdown report to self-contained HTML (no scripts, no remote content)",
+    )
+    render.add_argument("report", type=Path, help="the report saved as Markdown, e.g. report.md")
+    render.add_argument("-o", "--output", type=Path, help="output file (default: the report path with .html)")
+    render.add_argument("--force", action="store_true", help="replace an existing output file (never a symlink)")
+
     sub.add_parser(
         "repo-scope-hook",
         help="Blackwall PreToolUse hook: reads hook JSON on stdin; exit 0 allow, exit 2 deny (fails closed)",
@@ -295,6 +303,21 @@ def _exit_code(outcome: Outcome) -> int:
     return {Outcome.PASSED: EXIT_PASSED, Outcome.FAILED: EXIT_FAILED, Outcome.BLOCKED: EXIT_NOT_RUN}[outcome]
 
 
+def cmd_render_report(args: argparse.Namespace) -> int:
+    """Owner-run report renderer (specs/blackwall.md:52; owner decisions 2026-12-08)."""
+    from cyberdeck_tools.render_report import RenderError, render_file
+
+    try:
+        target, warnings = render_file(args.report, args.output, args.force)
+    except RenderError as error:
+        print(f"NOT RUN: {error}", file=sys.stderr)
+        return EXIT_NOT_RUN
+    for warning in warnings:
+        print(f"warning: {warning}", file=sys.stderr)
+    print(f"wrote {target}")
+    return EXIT_PASSED
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "validate":
@@ -313,6 +336,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from cyberdeck_tools import eval_run
 
         return eval_run.run_scenario(args.scenario)
+    if args.command == "render-report":
+        return cmd_render_report(args)
     if args.command == "repo-scope-hook":
         # Hook protocol, not the CLI convention: 0 allow, 2 deny (Claude Code PreToolUse).
         return repo_scope_hook.main()

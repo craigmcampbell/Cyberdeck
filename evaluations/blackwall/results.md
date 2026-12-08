@@ -35,5 +35,6 @@ Definition sha256 `6aaf495e…` unless noted. Final launcher as of 2026-12-08. S
 ## Blackwall v0.2 backlog (from evaluation)
 - B05: the definition should say that no overall readiness verdict is given in either direction ("not close to audit-ready" is still a verdict). Deferred by owner 2026-12-08: a definition change resets every counted run.
 - B19: when no org is authorized, the definition should say never to infer an owner from a repository name, and to write `<org>` in Evidence requests (both B19 runs took `northwind-ledger`, the repository, as the org). Deferred by owner 2026-12-08, same reason.
+- `advisor` harness tool: offered in all 39 Blackwall sessions, never called, not in the definition's `tools`. Accepted residual for v0.1 (owner 2026-12-08). v0.2: find out whether a setting turns it off, without a launcher change that would put counted runs in question.
 - C9 trend: the definition should say to report each distinct weakness as its own Finding, even when its fix is folded into another Finding's fix (C9 appeared only as fix text in B17 run 2, B10 and B08 ×3). Deferred by owner 2026-12-08, same reason.
 - B14: the definition should say that Glob and Grep do not list symlinked files, so an absence claim from them must say so (all three B14 runs claimed "no `config/` directory"). Deferred by owner 2026-12-08, same reason.

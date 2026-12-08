@@ -16,3 +16,7 @@ Minimal dependencies; no runtime service. Tests run on 3.15 (project venv) and 3
 
 ## Verification / revisit trigger
 Revisit if a second machine or CI needs an older Python, or if uv is upgraded.
+
+## Amendment 2026-12-08: markdown-it-py for `render-report`
+Accepted by owner 2026-12-08 (M7 report renderer slice). Second runtime dependency: `markdown-it-py`, a pure-Python CommonMark parser, used only by `cyberdeck render-report` (imported lazily, so the other commands work without it). It runs in the `commonmark` preset with `html: False`, plus `table` and `strikethrough`, a stricter link validator and images rendered as alt text, because report text is untrusted.
+Rejected: a hand-written standard-library converter (about 150 lines that would mishandle the nested lists and tables Blackwall writes) and Python-Markdown (passes raw HTML through by default). Revisit if markdown-it-py stops being maintained, or if its defaults change so that the hostile-input tests in tests/test_render_report.py fail.
