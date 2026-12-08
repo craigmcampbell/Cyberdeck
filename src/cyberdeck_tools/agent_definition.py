@@ -33,7 +33,9 @@ FORBIDDEN_FIELDS = {
     "memory": "durable knowledge lives in Git, not automatic memory (ADR-0005)",
     "mcpServers": "MCP tools are not granted by default",
 }
-ALLOWED_PERMISSION_MODES = frozenset({"default"})
+# `dontAsk` only turns would-be prompts into denials; allowed for agents whose spec
+# relies on it (Blackwall Q37; M7 slice 3). Modes that widen access stay forbidden.
+ALLOWED_PERMISSION_MODES = frozenset({"default", "dontAsk"})
 PINNED_MODEL_RE = re.compile(r"^claude-[a-z]+-\d+(-\d+)*$")
 
 

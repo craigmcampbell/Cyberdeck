@@ -367,6 +367,24 @@ def permissions_table(body: str) -> dict[str, bool]:
     return tools
 
 
+# A whole-server MCP entry (`mcp__github__*`) matches the row named "<Server> MCP server"
+# (M7 slice 3, owner decision). Server names containing `__` and single MCP tools do not
+# match this rule; a single tool needs its own row under its exact name.
+_MCP_WHOLE_SERVER_RE = re.compile(r"mcp__((?:(?!__)[A-Za-z0-9_-])+)__\*")
+
+
+def permissions_row(tool: str, table: dict[str, bool]) -> str | None:
+    """The permissions-table row name that governs a definition tool entry, or None."""
+    if tool in table:
+        return tool
+    match = _MCP_WHOLE_SERVER_RE.fullmatch(tool)
+    if match is None:
+        return None
+    row_re = re.compile(rf"{re.escape(match.group(1))} MCP server(?:\s*\(.*\))?", re.I)
+    rows = [name for name in table if row_re.fullmatch(name)]
+    return rows[0] if len(rows) == 1 else None
+
+
 def _check_definition_alignment(data: dict, path: Path, root: Path, result: Result) -> None:
     from cyberdeck_tools.agent_definition import build_session_json  # avoid import cycle
 
@@ -389,9 +407,10 @@ def _check_definition_alignment(data: dict, path: Path, root: Path, result: Resu
 
     table = permissions_table(path.read_text(encoding="utf-8").split("\n---\n", 1)[-1])
     for tool in agent.get("tools", []):
-        if tool not in table:
+        row = permissions_row(tool, table)
+        if row is None:
             result.fail("DEFINITION_MISMATCH", f"definition tool {tool!r} has no row in the spec permissions table")
-        elif not table[tool]:
+        elif not table[row]:
             result.fail("DEFINITION_MISMATCH", f"definition tool {tool!r} is 'Not granted' in the spec permissions table")
 
     alias = data.get("model")

@@ -35,6 +35,24 @@ runtime:
   harness: claude-code
   observed_version: 2.1.332        # inspected 2026-12-05; not yet a tested version
   tested_version: null
+blackwall:
+  # specs/blackwall.md Dependencies; ADR-0011. An upgrade regresses Blackwall to `validated`
+  # and requires regenerating the tool table (cyberdeck github-tools) and re-running pytest.
+  github_mcp_server:
+    repository: https://github.com/github/github-mcp-server
+    version: v2.3.0                  # latest stable, published 2026-11-24T15:31:54Z (GitHub releases API, checked 2026-12-06); owner pin, M7 slice 2
+    transport: local stdio
+    archive: github-mcp-server_Darwin_arm64.tar.gz   # or _Darwin_x86_64; verify with `shasum -a 256 -c` against the release checksums file
+    archive_verified: "2026-12-06: Darwin_arm64 archive OK against checksums file (owner-run shasum -a 256 -c)"
+    archive_sha256: dbe8322b27ab50af8e378e0ceebabb98512ac481e498bd5d239d95a8c2a8a93e   # Darwin_arm64, owner-observed 2026-12-06 (shasum -a 256); matched the release checksums file
+    checksums_file: github-mcp-server_2.3.0_checksums.txt
+    args: [stdio, --read-only, --toolsets, "repos,pull_requests,code_security,dependabot,governance"]
+    env: {GITHUB_READ_ONLY: "1", GITHUB_TOOLSETS: "repos,pull_requests,code_security,dependabot,governance"}   # set in env as well: GITHUB_TOOLSETS overrides --toolsets (upstream README)
+    binary_sha256: 4d7072dd50e048ce78d919d0d45f66237157d66a3ec67ec8cf2ab137b6f20fc8   # extracted Darwin_arm64 binary, from the tool-table run
+    commit: c6b62954c062b3ad779f4e208716e09cb4a723e0   # reported by the binary (`--version`), build 2026-11-24T15:18:37Z
+    tool_table: tests/fixtures/github-mcp-server-v2.3.0-tools.json   # generated 2026-12-06 by owner-run `cyberdeck github-tools`: 22 tools, all readOnlyHint true
+    behaviour_tested: false
+  min_claude_code: 2.1.295           # hook onFailure: "block" (Q28d)
 tooling:
   status: locked in uv.lock (ADR-0008 accepted)
   requires_python: ">=3.13"

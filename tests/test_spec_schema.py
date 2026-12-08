@@ -357,6 +357,38 @@ def test_definition_tool_not_granted_in_spec(repo):
     assert any("Bash" in f.message for f in result.findings)
 
 
+MCP_BODY = BODY + (
+    "| GitHub MCP server (whole server) | L1 | Read repos | Org | Medium | Reads | None | Writes | unverified |\n"
+    "| Slack MCP server | — | Not granted | — | — | — | — | All | unverified |\n"
+)
+
+
+def test_whole_server_mcp_entry_matches_named_row(repo):
+    write_definition(repo, tools="Read, mcp__github__*")
+    assert validate_spec(write_spec(repo, body=MCP_BODY)).outcome is Outcome.PASSED
+
+
+def test_whole_server_mcp_entry_not_granted(repo):
+    write_definition(repo, tools="Read, mcp__slack__*")
+    result = validate_spec(write_spec(repo, body=MCP_BODY))
+    assert "DEFINITION_MISMATCH" in codes(result)
+    assert any("Not granted" in f.message for f in result.findings)
+
+
+@pytest.mark.parametrize(
+    "tool",
+    ["mcp__gitlab__*", "mcp__github__get_me", "mcp__github", "mcp__git__hub__*", "mcp__*"],
+)
+def test_mcp_entries_without_their_own_row_mismatch(repo, tool):
+    write_definition(repo, tools=f"Read, {tool}")
+    assert "DEFINITION_MISMATCH" in codes(validate_spec(write_spec(repo, body=MCP_BODY)))
+
+
+def test_blackwall_spec_and_definition_align():
+    result = validate_spec(REPO / "specs/blackwall.md")
+    assert result.outcome is Outcome.PASSED, result.findings
+
+
 def test_definition_tool_absent_from_permissions_table(repo):
     write_definition(repo, tools="Read, WebFetch")
     assert "DEFINITION_MISMATCH" in codes(validate_spec(write_spec(repo)))

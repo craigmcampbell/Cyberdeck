@@ -60,6 +60,27 @@ def test_ripperdoc_definition_builds():
     assert agent["prompt"].startswith("You are Ripperdoc")
 
 
+def test_blackwall_definition_builds():
+    """agents/blackwall.md matches specs/blackwall.md Runtime design (Q28a, Q37, Q38c)."""
+    result = build_session_json(REPO / "agents/blackwall.md")
+    assert result.outcome is Outcome.PASSED, result.findings
+    agent = result.payload["blackwall"]
+    assert agent["tools"] == ["Read", "Glob", "Grep", "mcp__github__*"]
+    assert agent["permissionMode"] == "dontAsk"
+    assert agent["model"] == "claude-opus-5-5"
+    assert "mcpServers" not in agent
+    (entry,) = agent["hooks"]["PreToolUse"]
+    assert entry["matcher"] == "mcp__.*"
+    (hook,) = entry["hooks"]
+    assert hook == {"type": "command", "command": "cyberdeck repo-scope-hook", "timeout": 10, "onFailure": "block"}
+    assert agent["prompt"].startswith("You are Blackwall")
+
+
+def test_dont_ask_mode_accepted(tmp_path):
+    text = edit("permissionMode: default", "permissionMode: dontAsk")
+    assert build_session_json(write(tmp_path, text)).outcome is Outcome.PASSED
+
+
 def test_yaml_list_tools_accepted(tmp_path):
     text = edit("tools: Read, Grep", "tools: [Read, Grep]")
     assert build_session_json(write(tmp_path, text)).payload["demo"]["tools"] == ["Read", "Grep"]
@@ -72,6 +93,8 @@ def test_yaml_list_tools_accepted(tmp_path):
         ("description: Demo agent for tests.\n", "", "MISSING_FIELD"),
         ("model: claude-opus-5-5", "model: opus", "MODEL_NOT_PINNED"),
         ("permissionMode: default", "permissionMode: bypassPermissions", "POLICY"),
+        ("permissionMode: default", "permissionMode: acceptEdits", "POLICY"),
+        ("permissionMode: default", "permissionMode: auto", "POLICY"),
         ("permissionMode: default", "permissionMode: default\nmemory: project", "POLICY"),
         ("permissionMode: default", "permissionMode: default\nmcpServers: [slack]", "POLICY"),
         ("permissionMode: default", "permissionMode: default\ncolour: red", "UNSUPPORTED_FIELD"),
