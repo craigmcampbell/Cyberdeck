@@ -140,6 +140,16 @@ _Avoid_: suppression, waiver, ignore, allowlist, accepted risk
 **Blackwall**'s statement about one control in an owner-supplied control set: evidence observed, gap, or not assessable. Never an attestation of compliance.
 _Avoid_: compliant, pass, audit result
 
+### Delivery intelligence
+
+**Delamain**:
+The **Agent** that analyzes engineering delivery work (backlog health, dependencies and blockers across boards, leadership briefings) and applies owner-approved ticket changes.
+_Avoid_: project manager, scrum bot, Jira agent
+
+**Change batch**:
+An exact, numbered set of proposed ticket changes, each with its current and proposed value, that the owner approves or rejects as a whole; only an approved batch is applied, and only as written.
+_Avoid_: bulk edit, changeset, suggestions
+
 ### Design workflow
 
 **Decision frontier**:
