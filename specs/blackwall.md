@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/blackwall/scenarios.md
 approvals:
-  design: {date: 2026-12-08, revision: 'ea076c8', by: owner}
+  design: {date: 2026-12-08, revision: 'af722a9', by: owner}
   deployment: {date: 2026-12-08, revision: '10e8eef', by: owner}
 ---
 # Blackwall — Agent specification
-Lifecycle: released (2026-12-08: definition `agents/blackwall.md` sha256 `6aaf495e…` evaluated, installed and verified by the launcher's release check; first real launch worked). Revision re-approved by owner 2026-12-08 at ea076c8 (describes M7 Build and evaluation). First design approval 2026-12-05 at 557bc8f. Deployment approved by owner 2026-12-08 at 10e8eef (releases/blackwall-0.1.0.yaml); installed 2026-12-08. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with that approval. Revision proposed 2026-12-08, awaiting owner re-approval: launcher save-report hook (definition and deployment approval unchanged).
+Lifecycle: released (2026-12-08: definition `agents/blackwall.md` sha256 `6aaf495e…` evaluated, installed and verified by the launcher's release check; first real launch worked). Revision re-approved by owner 2026-12-08 at ea076c8 (describes M7 Build and evaluation). First design approval 2026-12-05 at 557bc8f. Deployment approved by owner 2026-12-08 at 10e8eef (releases/blackwall-0.1.0.yaml); installed 2026-12-08. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with that approval. Revision re-approved by owner 2026-12-08 at af722a9: launcher save-report hook (definition and deployment approval unchanged). After that approval, the `.md` (0600) and folder (0700) modes were also observed from the real launch (runs/2026-12-08-save-report-probe.md); the Runtime design text predates this.
 
 ## Mission and use cases
 Assess an explicitly authorized **Assessment scope** for security weaknesses and return evidence-based **Findings** and a **Remediation plan**, reducing the owner's cognitive load without acting on any system. Blackwall is the judgement layer: deterministic detection stays with owner-run scanners whose exports it reads.
