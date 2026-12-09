@@ -1,7 +1,7 @@
 ---
 name: delamain
 version: 0.1.0
-status: concept
+status: specified
 category: delivery
 target: claude-code
 capabilities: [L1, L4]
@@ -14,11 +14,11 @@ evaluation:
   strategy: manual
   suite: evaluations/delamain/scenarios.md
 approvals:
-  design: null
+  design: {date: 2026-12-08, revision: 'b4a14e9', by: owner}
   deployment: null
 ---
 # Delamain — Agent specification
-Lifecycle: concept. Drafted 2026-12-08 from the M9 design log (docs/design/delamain.md, D1–D30) for the design gate; on approval, status `specified` with approvals.design = the owner's commit. ADR-0013 and the ADR-0008 amendment are proposed with it.
+Lifecycle: specified. Design approved by owner 2026-12-08 at b4a14e9 (M9 design log docs/design/delamain.md, D1–D30); ADR-0013, the CYBERDECK-SPEC.md:10 exception and the ADR-0008 amendment accepted with it. Build not started; needs a separate owner go-ahead.
 
 ## Mission and use cases
 Reduce the time the owner spends discovering delivery problems and increase the time spent deciding (D1). Delamain reads Jira and GitHub, judges project health with evidence, and applies ticket changes only as owner-approved **Change batches** (ADR-0013).

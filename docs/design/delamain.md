@@ -55,3 +55,5 @@ Facts first: Jira scoped API tokens exist and are called through `api.atlassian.
 | D30 | Model Opus, pinned to the full ID at release |
 
 Frontier after round 4: empty. Drafted for the design gate: specs/delamain.md, evaluations/delamain/scenarios.md, ADR-0013 (approved Jira writes; CYBERDECK-SPEC.md:10 amendment), ADR-0008 amendment (MCP Python SDK).
+
+**Design gate: approved by owner 2026-12-08 at b4a14e9** (validate PASSED before the approval record, per owner report). Owner-filled details accepted with it: `--project` launch flag, launcher disables `advisor`, Blackwall's pass thresholds, capabilities L1 and L4. Build not started.

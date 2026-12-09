@@ -1,5 +1,5 @@
 # ADR-0013 — Delamain Writes to Jira Only Through Owner-Approved Change Batches
-Status: Proposed (Delamain Design, M9; accepted or rejected at the design gate)
+Status: Accepted (with Delamain design approval, 2026-12-08, b4a14e9)
 Date: 2026-12-08 (owner decisions D5, D9–D11, D16–D24, D29; docs/design/delamain.md)
 
 ## Context

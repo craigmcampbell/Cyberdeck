@@ -7,7 +7,7 @@ A personal, Git-versioned agent engineering platform for Claude Code. Ripperdoc 
 
 ## Architecture and boundaries
 Canonical source: ~/dev/cyberdeck. Runtime deployment: ~/.claude/agents/ (note leading dot). Source definitions, specifications, ADRs, tests and templates are independent of installed copies. An explicitly configured workspace path is passed as trusted local configuration or supplied by the operator; do not scan the home directory. If unavailable, return a clear diagnostic; a delegated audit can still operate on explicitly supplied inputs without claiming repository standards were loaded.
-Claude Code is the sole initial runtime. Agents remain independent of Ripperdoc at runtime. No new harness, UI, database, external ticket writes, production access, automated security testing or multi-agent orchestration platform in v0.1. Exception (proposed, ADR-0013): Delamain's owner-approved Jira change batches.
+Claude Code is the sole initial runtime. Agents remain independent of Ripperdoc at runtime. No new harness, UI, database, external ticket writes, production access, automated security testing or multi-agent orchestration platform in v0.1. Exception (ADR-0013, accepted 2026-12-08): Delamain's owner-approved Jira change batches.
 Use a lean core agent, on-demand standards/templates and documented, version-tracked upstream skills. Keep personal and employer contexts separate; no credentials or company-specific data in global definitions, shared logs, tests or source repo.
 
 ## Technology
