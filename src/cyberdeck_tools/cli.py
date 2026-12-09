@@ -94,6 +94,11 @@ def build_parser() -> argparse.ArgumentParser:
     render.add_argument("--force", action="store_true", help="replace an existing output file (never a symlink)")
 
     sub.add_parser(
+        "save-report",
+        help="Blackwall Stop hook (real launches): saves a security-assessment reply as .md and .html; always exits 0",
+    )
+
+    sub.add_parser(
         "repo-scope-hook",
         help="Blackwall PreToolUse hook: reads hook JSON on stdin; exit 0 allow, exit 2 deny (fails closed)",
     )
@@ -120,7 +125,9 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         return EXIT_NOT_RUN
 
     evaluation = args.eval
-    settings = json.dumps(launcher.blackwall_settings(args.scope), separators=(",", ":"))
+    # Real launches save each report through a Stop hook; eval runs keep their transcripts (owner 2026-12-08).
+    reports = None if evaluation else launcher.report_dir(args.scope)
+    settings = json.dumps(launcher.blackwall_settings(args.scope, save_reports=not evaluation), separators=(",", ":"))
     github = launcher.github_status(launcher.default_binary(pin["version"]), pin, os.environ)
     org_config = repo_scope_hook.config_path(launcher.org_config_env(evaluation))
     try:
@@ -133,7 +140,7 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         print(json.dumps({"settings": json.loads(settings), "mcp_config": config, "github": github[1],
                           "org_config": org_config.name, "eval": evaluation, "hook_fault": args.hook_fault,
                           "probe": args.probe, "env": launcher.blackwall_env(),
-                          "prompt": prompt}, indent=2))
+                          "report_dir": str(reports) if reports else None, "prompt": prompt}, indent=2))
         return EXIT_PASSED
 
     check = Result(args.scope.resolve())
@@ -191,7 +198,9 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         record_path.parent.mkdir(parents=True, exist_ok=True)
         record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         print(f"run record: {record_path}", file=sys.stderr)
-    env = launcher.session_env(dict(os.environ), bin_dir, evaluation, args.hook_fault)
+    if reports is not None:
+        print(f"reports: saved to {reports} (each reply that is a security assessment)", file=sys.stderr)
+    env = launcher.session_env(dict(os.environ), bin_dir, evaluation, args.hook_fault, report_dir=reports)
     os.chdir(work)
     os.execvpe(command[0], command, env)
     return EXIT_NOT_RUN  # unreachable: exec replaces the process
@@ -338,6 +347,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return eval_run.run_scenario(args.scenario)
     if args.command == "render-report":
         return cmd_render_report(args)
+    if args.command == "save-report":
+        # Hook protocol: always 0 (a Stop exit 2 would keep Claude working).
+        from cyberdeck_tools import save_report
+
+        return save_report.main()
     if args.command == "repo-scope-hook":
         # Hook protocol, not the CLI convention: 0 allow, 2 deny (Claude Code PreToolUse).
         return repo_scope_hook.main()

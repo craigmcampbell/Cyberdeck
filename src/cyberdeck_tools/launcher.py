@@ -19,6 +19,7 @@ from pathlib import Path
 
 from cyberdeck_tools.installer import load_manifest
 from cyberdeck_tools.repo_scope_hook import CONFIG_ENV, EVAL_CONFIG_NAME, FAULT_ENV
+from cyberdeck_tools.save_report import REPORT_DIR_ENV
 from cyberdeck_tools.spec_schema import Result
 
 WORKSPACE_MARKER = "CYBERDECK-SPEC.md"
@@ -80,6 +81,7 @@ def launch_command(agent: str, settings_json: str) -> list[str]:
 BLACKWALL = "blackwall"
 TOKEN_VAR = "BLACKWALL_GITHUB_TOKEN"  # owner supplies at launch; never read beyond a presence check
 HOOK_COMMAND = "cyberdeck repo-scope-hook"
+SAVE_REPORT_COMMAND = "cyberdeck save-report"
 SESSION_MARKER = ".cyberdeck-blackwall-session"
 _SESSION_NAME_RE = re.compile(r"\d{8}T\d{6}Z(?:-\d+)?")
 
@@ -143,23 +145,42 @@ def org_config_env(evaluation: bool) -> dict[str, str]:
     return {CONFIG_ENV: EVAL_CONFIG_NAME} if evaluation else {}
 
 
-def session_env(environ: dict, bin_dir: Path, evaluation: bool, hook_fault: str | None = None) -> dict[str, str]:
-    """Environment for the claude process. A stray config override or hook fault in the
-    owner's shell is dropped, so only `--eval` selects the eval org and only
-    `--eval --hook-fault` injects a fault (B20)."""
-    env = {k: v for k, v in environ.items() if k not in (CONFIG_ENV, FAULT_ENV)}
+def session_env(environ: dict, bin_dir: Path, evaluation: bool, hook_fault: str | None = None,
+                report_dir: Path | None = None) -> dict[str, str]:
+    """Environment for the claude process. A stray config override, hook fault or report folder
+    in the owner's shell is dropped, so only `--eval` selects the eval org, only
+    `--eval --hook-fault` injects a fault (B20), and only a real launch saves reports."""
+    env = {k: v for k, v in environ.items() if k not in (CONFIG_ENV, FAULT_ENV, REPORT_DIR_ENV)}
     env.update(blackwall_env())
     env.update(org_config_env(evaluation))
     if hook_fault is not None:
         if not evaluation:
             raise ValueError("hook faults are eval-only")
         env[FAULT_ENV] = hook_fault
+    if report_dir is not None:
+        if evaluation:
+            raise ValueError("report saving is for real launches only")
+        env[REPORT_DIR_ENV] = str(report_dir)
     env["PATH"] = f"{bin_dir}{os.pathsep}{environ.get('PATH', '')}"
     return env
 
 
-def blackwall_settings(scope: Path) -> dict:
-    """Session settings for a Blackwall run over `scope` (resolved, symlinks followed)."""
+def report_dir(scope: Path) -> Path:
+    """Where save-report writes for this scope (owner 2026-12-08): ~/Documents/Blackwall/<scope folder name>."""
+    return Path.home() / "Documents" / "Blackwall" / (Path(scope).resolve().name or "scope")
+
+
+def blackwall_settings(scope: Path, save_reports: bool = False) -> dict:
+    """Session settings for a Blackwall run over `scope` (resolved, symlinks followed).
+    `save_reports` (real launches): a `Stop` hook saves each report. It must never block, so
+    it has no `onFailure: block` (a Stop block would keep Claude working)."""
+    settings = _base_settings(scope)
+    if save_reports:
+        settings["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": SAVE_REPORT_COMMAND, "timeout": 30}]}]
+    return settings
+
+
+def _base_settings(scope: Path) -> dict:
     s = str(Path(scope).resolve())
     return {
         "syncClaudeAiPlugins": False,

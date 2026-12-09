@@ -8,7 +8,8 @@
 - Evaluation harness: `launch --eval/--probe/--hook-fault`, `cyberdeck eval-run`, synthetic eval org (name kept in local config), fixtures and answer key.
 - Suite: B01–B22, probes P1–P5 and the delegated variant all passed (lowest 29/30, no critical failures); every permissions row observed at runtime. Blackwall v0.2 backlog in evaluations/blackwall/results.md.
 - `cyberdeck render-report` (markdown-it-py, raw HTML escaped, dangerous links dropped, no images or scripts, CSP); ADR-0008 amended.
-- Spec re-approved at ea076c8; status evaluated; release manifest releases/blackwall-0.1.0.yaml; deployment approval pending.
+- Spec re-approved at ea076c8; release manifest releases/blackwall-0.1.0.yaml; deployment approved by owner at 10e8eef; installed and verified (launcher release check); first real launch worked. Blackwall status: released. Local tag `blackwall-v0.1.0` (not pushed).
+- `cyberdeck save-report` (owner decisions 2026-12-08): a launcher `Stop` hook, real launches only, saves each reply containing a `# Security assessment` line to `~/Documents/Blackwall/<scope>/<UTC>.md` and `.html` (files 0600, folders 0700, symlinks refused); never blocks; path shown via `systemMessage`. Definition unchanged. Probe passed (evaluations/blackwall/runs/2026-12-08-save-report-probe.md).
 - Learning note: docs/learning/m7-blackwall-build.md.
 
 ### M6 Release and pilot — 2026-12-05
