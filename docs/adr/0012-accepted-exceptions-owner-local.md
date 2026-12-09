@@ -1,5 +1,5 @@
 # ADR-0012 — Blackwall Accepted Exceptions Come Only From Owner-Local Config
-Status: Proposed (Blackwall 0.2 Design, to be accepted at the design gate)
+Status: Accepted (with Blackwall 0.2 design approval, 2026-12-08, 1351759)
 Date: 2026-12-08 (owner decisions V1–V3, V11–V16, V23, V25; docs/design/blackwall-0.2.md)
 
 ## Context

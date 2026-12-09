@@ -53,6 +53,8 @@ Fact found first: `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` disables the advisor tool
 | V31 | Before Build slice 5, `cyberdeck rollback blackwall --apply` removes the 0.1.0 install so `--eval` can run (`INSTALLED_DEFINITION_PRESENT`); 0.1.0 stays usable through slices 1–4. This also exercises rollback on the real install (Ripperdoc 0.2 backlog row 7) |
 | V32 | The launcher refuses with `SCOPE_REPO_MISMATCH` when `--scope` is a clone of an org repository not in the `--repo` list; a scope that is not a clone, or has no org remote, is allowed |
 
-Frontier after round 4: empty. Next: draft the 0.2 spec revision and scenarios from this log for the design gate.
+Frontier after round 4: empty. Spec revision and scenarios drafted from this log; owner filled-in details at the gate: owner-shape calls without `repo` denied when a list is set; an invalid list value denies every call; delegated sessions without the launcher get no exceptions; P7 checked from the transcript's tool list.
+
+**Design gate: approved by owner 2026-12-08 at 1351759** (validate STALE_APPROVAL before the approval record, as expected; ADR-0012 and the ADR-0011 amendment accepted). Build paused by owner the same day; resume at slice 1 (V29) on owner go-ahead.
 
 Facts found for round 2: the control fixture is already in the eval org as `northwind-ledger` (evaluations/blackwall/eval-org-setup.md:13), so a remote-only run on it is directly comparable with local B01 runs.
