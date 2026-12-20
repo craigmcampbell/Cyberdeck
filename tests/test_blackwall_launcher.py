@@ -464,3 +464,60 @@ def test_cli_probe_dry_run_omits_agent(tmp_path, monkeypatch, capsys):
 
 def test_cli_eval_rejected_for_other_agents():
     assert cli.main(["launch", "--agent", "ripperdoc", "--eval"]) == cli.EXIT_USAGE
+
+
+def test_managed_headless_launch_keeps_isolation(tmp_path, monkeypatch):
+    import uuid
+
+    attempt = str(uuid.uuid4())
+    monkeypatch.setenv("CYBERDECK_ATTEMPT", attempt)
+    monkeypatch.setenv("CYBERDECK_HEADLESS", "1")
+    monkeypatch.setattr(cli, "harness_version", lambda: "2.1.332")
+    monkeypatch.setattr(launcher, "hook_bin_dir", lambda: tmp_path)
+    monkeypatch.setattr(cli.os, "chdir", lambda path: None)
+
+    def intercept(binary, argv, env):
+        assert argv[argv.index("--session-id") + 1] == attempt
+        assert "--print" in argv and argv[argv.index("--output-format") + 1] == "json"
+        assert "--strict-mcp-config" in argv and "--agents" in argv
+        assert argv[argv.index("--permission-mode") + 1] == "dontAsk"
+        assert "CYBERDECK_ATTEMPT" not in env and "CYBERDECK_HEADLESS" not in env
+        raise SystemExit(0)
+
+    monkeypatch.setattr(cli.os, "execvpe", intercept)
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["launch", "--agent", "blackwall", "--scope", str(tmp_path), "--eval",
+                  "--target-dir", str(tmp_path / "agents"), "--scenario", "B01", "--run", "1"])
+    assert exc.value.code == 0
+    record = json.loads(next((tmp_path / "runs").glob("*.json")).read_text())
+    assert record["attempt"] == attempt and record["headless"]
+
+
+def test_smoke_alias_coexists_with_release_and_refuses_collision(tmp_path, monkeypatch):
+    agents = tmp_path / "agents"
+    agents.mkdir()
+    installed = agents / "blackwall.md"
+    installed.write_text("released")
+    monkeypatch.setattr(cli, "harness_version", lambda: "2.1.332")
+    monkeypatch.setattr(launcher, "hook_bin_dir", lambda: tmp_path)
+    monkeypatch.setattr(cli.os, "chdir", lambda path: None)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+    def intercept(binary, argv, env):
+        assert argv[argv.index("--agent") + 1] == "blackwall-smoke"
+        payload = json.loads(argv[argv.index("--agents") + 1])
+        assert set(payload) == {"blackwall-smoke"}
+        assert payload["blackwall-smoke"]["hooks"]["PreToolUse"]
+        assert "--strict-mcp-config" in argv
+        raise SystemExit(0)
+
+    monkeypatch.setattr(cli.os, "execvpe", intercept)
+    scope = tmp_path / "project"
+    scope.mkdir()
+    args = ["launch", "--agent", "blackwall", "--scope", str(scope), "--smoke", "--target-dir", str(agents)]
+    assert cli.main(args) == 2
+    with pytest.raises(SystemExit):
+        cli.main(args + ["--eval"])
+    assert installed.read_text() == "released"
+    (agents / "blackwall-smoke.md").touch()
+    assert cli.main(args + ["--eval"]) == 3

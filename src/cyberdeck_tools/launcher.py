@@ -79,6 +79,7 @@ def launch_command(agent: str, settings_json: str) -> list[str]:
 # --- Blackwall (M7 slice 4; specs/blackwall.md Runtime design; Q28, Q37, Q38, Q42) ---------
 
 BLACKWALL = "blackwall"
+SMOKE_AGENT = "blackwall-smoke"
 TOKEN_VAR = "BLACKWALL_GITHUB_TOKEN"  # owner supplies at launch; never read beyond a presence check
 HOOK_COMMAND = "cyberdeck repo-scope-hook"
 SAVE_REPORT_COMMAND = "cyberdeck save-report"
@@ -270,7 +271,7 @@ def initial_prompt(scope: Path, org: str | None, github: tuple[bool, str], task:
 
 
 def blackwall_command(settings_json: str, mcp_path: Path, prompt: str | None, agents_json: str | None = None,
-                      probe: bool = False) -> list[str]:
+                      probe: bool = False, agent: str = BLACKWALL) -> list[str]:
     """`agents_json`: the definition as session-only `--agents` JSON. `probe` (eval only, P3):
     the same settings, MCP config and hook with no agent and no opening prompt."""
     base = [
@@ -281,13 +282,21 @@ def blackwall_command(settings_json: str, mcp_path: Path, prompt: str | None, ag
     if probe:
         return base
     agents = ["--agents", agents_json] if agents_json is not None else []
-    return [*base, *agents, "--agent", BLACKWALL, prompt]
+    return [*base, *agents, "--agent", agent, prompt]
 
 
 def check_answer_key_outside(scope: Path, answer_key: Path, result: Result) -> None:
     """Eval runs must not be able to read their own answer key (owner, 2026-12-07)."""
     if Path(answer_key).resolve().is_relative_to(Path(scope).resolve()):
         result.fail("SCOPE_CONTAINS_ANSWER_KEY", f"scope contains {answer_key}; use a folder under the fixture's scope/")
+
+
+def check_smoke_name(target_dir: Path, result: Result) -> None:
+    """The diagnostic alias must be session-only, including in the dedicated profile."""
+    for folder in {target_dir, Path.home() / ".claude/agents", blackwall_config_dir() / "agents"}:
+        path = folder / f"{SMOKE_AGENT}.md"
+        if path.exists() or path.is_symlink():
+            result.block("SMOKE_NAME_CONFLICT", f"reserved smoke name already exists at {path}")
 
 
 def check_not_installed(target_dir: Path, result: Result) -> None:
