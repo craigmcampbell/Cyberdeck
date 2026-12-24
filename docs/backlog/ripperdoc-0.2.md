@@ -12,3 +12,4 @@ Collected during M5 evaluation and the M6 release and Blackwall pilot. Nothing h
 | 7 | Rollback tested only on temporary targets, never on the real install | M6 release evidence | Exercise rollback and reinstall once, with owner approval |
 | 8 | Standards wording changes (e.g. the L1 rewording) are not in the regression table | Pilot Q31 | Decide what a standards change regresses, if anything |
 | 9 | Large tool outputs are read back from the session's own `tool-results` file under `~/.claude/projects/` | Pilot session 2 | Document as harness behaviour in the permissions notes; confirm it never exposes other sessions |
+| 10 | No per-agent README: setup and everyday use live across the spec, ADRs, CHANGELOG and IMPLEMENTATION.md | Owner request 2026-12-08 (sharing with the team; remembering setup) | Same README and setup-guide shape as the Blackwall v0.2 item (evaluations/blackwall/results.md), written for Ripperdoc's launcher and config |

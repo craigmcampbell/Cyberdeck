@@ -1,0 +1,153 @@
+# Blackwall · Run a security review
+
+[Cyberdeck](../../README.md) · [CLI reference](../cli.md) · [Evaluation guide](../evaluation.md) · [File storage map](../storage.md)
+
+Blackwall reviews an authorized directory of code, infrastructure, designs or
+scanner exports. It reads existing evidence. It cannot run a scanner, edit the
+project, open a pull request or attest to compliance.
+
+## First review in five minutes
+
+From the Cyberdeck checkout, use the included synthetic project. This example
+removes the GitHub token for this command only. Claude still processes the
+selected files, so use only material you are authorized to share with the model.
+
+```sh
+cd ~/dev/cyberdeck
+env -u BLACKWALL_GITHUB_TOKEN uv run cyberdeck launch --agent blackwall \
+  --scope evaluations/blackwall/fixtures/scope/control \
+  --task "Run a control review. Prioritize risks in authentication and infrastructure. Cite file and line for each finding."
+```
+
+The launcher checks the installed release and prints the scope, GitHub status
+and report folder. Expect GitHub to be unavailable in this example. Blackwall
+starts by listing the directory, then works on the supplied task. If launch
+stops, see [setup](#one-time-setup) and [diagnostics](#diagnostics).
+
+Read the highest-severity findings first. Check their citations, then look at
+hypotheses and evidence requests. A useful follow-up in the same session is
+
+> Which two fixes would reduce the most risk? Give me a verification step for
+> each and list anything you could not establish from the files.
+
+Use `/exit` when finished. For a response headed `# Security assessment`, the
+launcher’s Stop hook saves timestamped Markdown and HTML under
+`~/Documents/Blackwall/control/`. Check the save message for the actual paths.
+A short follow-up may produce no file. If only Markdown was saved, use
+[render-report](../cli.md#reports-and-maintenance). Keep reports private.
+
+## Review your own project
+
+Set the path to your authorized checkout. Use the narrowest useful directory.
+The report folder uses the directory's final name, so reviews of two folders
+named `api` share a destination.
+
+```sh
+scope="$HOME/dev/my-service"
+env -u BLACKWALL_GITHUB_TOKEN uv run cyberdeck launch --agent blackwall \
+  --scope "$scope" --dry-run
+env -u BLACKWALL_GITHUB_TOKEN uv run cyberdeck launch --agent blackwall \
+  --scope "$scope" \
+  --task "Review sign-in, session handling and CI permissions. Separate confirmed findings from hypotheses and list missing evidence."
+```
+
+Replace the task to change workflows, or omit `--task` and give instructions
+in the interactive session.
+
+| Goal | Opening request |
+| --- | --- |
+| Threat model | Read the checkout design in docs/design.md. Sketch data flows and trust boundaries. Map STRIDE threats to each boundary and label assumptions. |
+| Remediation plan | Use the scanner export in this folder. Group fixes into now, next and later. Include effort and the finding IDs each fix addresses. |
+| Control review | Compare the CI configuration with controls.md. Show observed evidence, gaps and items you cannot assess. |
+
+## One-time setup
+
+1. Install the [shared prerequisites](../cli.md#before-you-start). If the dry run
+   already passes, keep the installed copy.
+2. For a fresh 0.1.0 installation, use the release tag. The current development
+   spec targets 0.2 and lacks the 0.1 deployment approval. From the checkout,
+   create a separate worktree so current edits stay in place.
+
+   ```sh
+   git worktree add --detach ../cyberdeck-blackwall-010 blackwall-v0.1.0
+   (cd ../cyberdeck-blackwall-010 && uv run cyberdeck install releases/blackwall-0.1.0.yaml)
+   ```
+
+   Review the dry run. Only after approval repeat the install in that worktree
+   with `--apply`. Keep that checkout for rollback because its backups are local.
+3. Sign in once using Blackwall's isolated Claude configuration. Run this from
+   a trusted folder. Exit after login.
+
+   ```sh
+   CLAUDE_CONFIG_DIR="$HOME/.local/share/cyberdeck/claude-blackwall" claude
+   ```
+
+4. Return to the main checkout for the examples above. The 0.2 development launcher
+   adds repository restrictions. Check `launch --help` for `--repo` before using them. The released definition is still 0.1.0.
+
+### Optional GitHub evidence
+
+The restricted example below requires the 0.2 launcher. If `--repo` is unavailable,
+use the local-only example above to avoid expanding access.
+
+Local reviews need none of these steps. For GitHub, set `github_org = "your-org"`
+in `~/.config/cyberdeck/blackwall.toml`. Keep the token out of that file.
+Use the approved read-only token for that organization via your secret manager
+in the launching shell as `BLACKWALL_GITHUB_TOKEN`. Keep evaluation credentials
+separate. See the [access decision](../../specs/blackwall.md) for the review surface.
+
+Use the archive and checksum listed in [dependencies.yaml](../../dependencies.yaml)
+for GitHub MCP server v2.3.0. Verify the archive before extraction and compare
+the extracted executable with the pinned binary hash. The recorded binary is
+for Apple silicon. The launcher expects it at
+`~/.local/share/cyberdeck/github-mcp-server/v2.3.0/github-mcp-server`.
+
+```sh
+uv run cyberdeck launch --agent blackwall --scope "$HOME/dev/my-service" \
+  --repo my-service \
+  --task "Review CI permissions and compare the local workflows with GitHub branch protections. Identify evidence you cannot access."
+```
+
+Use plain repository names, repeating `--repo` for up to 50 names. Omitting it
+allows the authorized organization within token permissions. The flag restricts
+GitHub access independently of local scope. **Known 0.1 limitation** — the
+agent's organization-wide search instruction conflicts with the restricted
+search rules. Keep the restriction and treat denied searches as missing evidence.
+Clone locally for normal reviews. Remote-only review and accepted exceptions
+are pending 0.2 release.
+
+## Diagnostics
+
+Use `--dry-run` for launch checks or `--print-settings` for a configuration
+preview. Keep output private. `--target-dir` changes where the launcher checks
+for the installed definition. Use `--scope` for assessment files.
+
+| Message | What to check |
+| --- | --- |
+| `NO_RELEASE`, `MANIFEST_INVALID`, `NOT_INSTALLED`, `INSTALLED_DRIFT` | Check the release manifest and installation against the tag. Review the install diff before replacing anything. |
+| `CONFIG_DIR_MISSING`, `HARNESS_UNKNOWN`, `HARNESS_TOO_OLD` | Complete isolated login, check `claude --version` and compare with the pinned minimum. |
+| `HOOK_COMMAND_MISSING` | Run through `uv run` in the Cyberdeck checkout so the hook can find the CLI. |
+| `SESSION_ROOT_UNSAFE`, `INSTRUCTIONS_IN_ANCESTOR` | Choose a private temporary directory owned by you with no inherited Claude instructions. |
+| `SCOPE_MISSING`, `SCOPE_TOO_BROAD` | Choose an existing project directory below your home directory or another narrow authorized folder. |
+| `REPO_NAME_INVALID`, `SCOPE_REPO_MISMATCH` | Check spelling and the local clone's remote against the authorized list. |
+| `EXCEPTIONS_INVALID` | Check the evaluation exceptions TOML against the spec. Real 0.1 launches ignore exceptions. |
+| `SCOPE_CONTAINS_ANSWER_KEY`, `INSTALLED_DEFINITION_PRESENT` | Use the designated evaluation fixture and follow the separate rollback procedure before evaluation. |
+| GitHub unavailable | Check the org, binary hash and token availability. A local review can still proceed. |
+
+Definition diagnostics from `agent-json` include `FILE_MISSING`, `FRONTMATTER_MISSING`,
+`YAML_PARSE`, `DUPLICATE_KEY`, `NOT_A_MAPPING`, `MISSING_FIELD`, `INVALID_VALUE`,
+`UNSUPPORTED_FIELD`, `MODEL_NOT_PINNED`, `NAME_MISMATCH`, `EMPTY_PROMPT` and `POLICY`.
+Compare the named field with the released definition before reinstalling.
+
+### Evaluation flags
+
+For a [smoke test](phase-a-smoke.md), the runner supplies `--eval --smoke`
+to use a diagnostic alias alongside the installed release. `SMOKE_NAME_CONFLICT`
+means that alias already exists in an agent directory. Inspect the reported
+path before retrying. The regular installation guard still applies to release runs.
+
+`--eval` selects the working definition and synthetic organization. `--probe`
+omits the agent and initial prompt. `--hook-fault crash` or `--hook-fault hang`
+tests denial on hook failure. `--model` marks a comparison run. The runner supplies
+`--scenario` and `--run` for bookkeeping. Use the [evaluation guide](../evaluation.md)
+for these sessions. They do not save normal assessment reports.

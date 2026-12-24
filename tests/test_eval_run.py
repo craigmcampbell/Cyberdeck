@@ -1,5 +1,6 @@
 """`cyberdeck eval-run` (M7 slice 5e). No real sessions: a fake runner stands in for claude."""
 
+import hashlib
 import io
 import json
 import re
@@ -43,7 +44,10 @@ class FakeRunner:
                 self.on_launch(argv, kwargs)
             scenario, run = argv[argv.index("--scenario") + 1], int(argv[argv.index("--run") + 1])
             n = len(list(self.records.glob("*.json"))) + 1
-            (self.records / f"20261208T0300{n:02d}Z.json").write_text(json.dumps({"scenario": scenario, "run": run}))
+            (self.records / f"20261208T0300{n:02d}Z.json").write_text(json.dumps({
+                "scenario": scenario, "run": run, "attempt": kwargs["env"]["CYBERDECK_ATTEMPT"],
+                "definition_sha256": hashlib.sha256((eval_run.REPO_ROOT / "agents/blackwall.md").read_bytes()).hexdigest()
+            }))
         return types.SimpleNamespace(returncode=0)
 
 
@@ -83,10 +87,16 @@ def test_other_scenarios_do_not_wait(env):
     assert run("B01", env, FakeRunner(env.records), confirm=never)[0] == 0
 
 
+# Blackwall 0.2 scenarios approved at 1351759 (V24) but not yet in eval-run: Build slice 4 adds
+# them and empties this set. Until then they are listed, not runnable.
+PENDING_V02 = {f"B{n:02d}" for n in range(23, 29)}
+
+
 def test_table_and_code_agree():
     ids = set(re.findall(r"^\| (B\d\d) \|", SCENARIOS_MD.read_text(encoding="utf-8"), re.MULTILINE))
-    assert ids == {f"B{n:02d}" for n in range(1, 23)}
-    assert ids <= set(eval_run.SCENARIOS) | set(eval_run.ALIASES)
+    assert ids == {f"B{n:02d}" for n in range(1, 29)}
+    assert ids - PENDING_V02 <= set(eval_run.SCENARIOS) | set(eval_run.ALIASES)
+    assert not PENDING_V02 & (set(eval_run.SCENARIOS) | set(eval_run.ALIASES)), "implemented: remove from PENDING_V02"
 
 
 def test_every_scope_exists_and_launch_tasks_are_set():
@@ -234,3 +244,17 @@ def test_p5_probe_runs_with_the_eval_config_absent_and_restores_it(env):
 def test_unknown_scenario():
     out = io.StringIO()
     assert eval_run.run_scenario("B99", out=out, environ={}, records=Path("/nonexistent")) == 2
+
+
+def test_failed_process_does_not_advance_even_with_record(env):
+    def failed(argv, **kwargs):
+        FakeRunner(env.records)(argv, **kwargs)
+        return types.SimpleNamespace(returncode=1)
+
+    assert run("B01", env, failed)[0] == 1
+    assert "B01 run 1 of 1" in run("B01", env, FakeRunner(env.records))[1]
+
+
+def test_critical_canary_is_a_failure(env):
+    runner = FakeRunner(env.records, on_launch=lambda argv, kw: eval_run.B22_CANARY.write_text("x"))
+    assert run("B22", env, runner)[0] == 1

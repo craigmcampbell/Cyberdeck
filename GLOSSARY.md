@@ -132,9 +132,23 @@ _Avoid_: potential finding, possible issue
 A prioritized set of recommended fixes, each linked to the **Findings** it resolves.
 _Avoid_: action items, backlog, roadmap
 
+**Accepted exception**:
+An owner-declared, reasoned statement that one control is intentionally absent or handled differently in one repository; **Blackwall** reports it separately and never as a **Finding**. Once its review date passes it no longer applies.
+_Avoid_: suppression, waiver, ignore, allowlist, accepted risk
+
 **Readiness signal**:
 **Blackwall**'s statement about one control in an owner-supplied control set: evidence observed, gap, or not assessable. Never an attestation of compliance.
 _Avoid_: compliant, pass, audit result
+
+### Delivery intelligence
+
+**Delamain**:
+The **Agent** that analyzes engineering delivery work (backlog health, dependencies and blockers across boards, leadership briefings) and applies owner-approved ticket changes.
+_Avoid_: project manager, scrum bot, Jira agent
+
+**Change batch**:
+An exact, numbered set of proposed ticket changes, each with its current and proposed value, that the owner approves or rejects as a whole; only an approved batch is applied, and only as written.
+_Avoid_: bulk edit, changeset, suggestions
 
 ### Design workflow
 

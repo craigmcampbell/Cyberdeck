@@ -1,11 +1,43 @@
 # Cyberdeck
-Personal agent engineering platform and hands-on learning project for Claude Code. Ripperdoc is its first agent.
+Personal agents for Claude Code. Run these examples from the Cyberdeck checkout.
+
+| I want to… | Start here |
+| --- | --- |
+| Review an application's code, design or scanner report | [Blackwall walkthrough](docs/guides/blackwall.md) |
+| Design, build or audit an agent | [Ripperdoc walkthrough](docs/guides/ripperdoc.md) |
+| Locate reports, transcripts, configuration and backups | [File storage map](docs/storage.md) |
+| Find a command, flag or installation step | [CLI reference](docs/cli.md) |
+| Test Blackwall or resume a batch | [Evaluation guide](docs/evaluation.md) |
+
+## Quick start
+
+After [setup](docs/cli.md#before-you-start) and installation, launch Ripperdoc
+with `uv run cyberdeck launch`. Try asking “Audit agents/blackwall.md against
+its spec. Cite each finding and make no changes.”
+
+For a Blackwall review of the included sample without GitHub access, run
+
+```sh
+env -u BLACKWALL_GITHUB_TOKEN uv run cyberdeck launch --agent blackwall \
+  --scope evaluations/blackwall/fixtures/scope/control \
+  --task "Run a control review. Cite the evidence for each finding."
+```
 
 ## Status
 - Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79).
-- Milestones M1–M6 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). Blackwall design approved (specified); its build is M7, pending owner go-ahead. See IMPLEMENTATION.md.
+- Milestones M1–M6 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). Blackwall **0.1.0 released**. Version 0.2 is in development. See IMPLEMENTATION.md.
 - Tooling: `uv run cyberdeck validate specs/<agent>.md` (spec schema, approval freshness, definition alignment), `uv run cyberdeck agent-json agents/<agent>.md` (definition syntax and policy), `uv run pytest`.
 - Smoke test before installation: `scripts/smoke-session.sh [--canary]` (disposable workspace, session-only agent, launcher rules).
+
+## Blackwall evaluation workflow
+
+Start with the [Phase A manual smoke test](docs/guides/phase-a-smoke.md)
+to check interactive sessions, unattended runs and resume with Blackwall installed.
+
+Preview the queue with `uv run cyberdeck evaluate blackwall --plan`. Run the local
+test suite with `uv run cyberdeck test blackwall`. Neither command launches a model.
+See the [evaluation guide](docs/evaluation.md) for prerequisites, unattended
+diagnostics, interactive acceptance, and recovering interrupted runs.
 
 ## Install, launch, roll back
 Releases are described by `releases/<agent>-<version>.yaml`: the evaluated definition hash and model, the approved spec revision, the evaluation of record and the evaluated Claude Code version.
@@ -16,7 +48,7 @@ Releases are described by `releases/<agent>-<version>.yaml`: the evaluated defin
 
 Installing also makes Ripperdoc available as a subagent in other projects; outside a Cyberdeck workspace it stops with a diagnostic (scenario E14).
 
-## Start here
+## Developer reading order
 1. CLAUDE.md: development rules for working in this repo.
 2. CYBERDECK-SPEC.md, specs/ripperdoc.md: platform and agent contracts.
 3. GLOSSARY.md and docs/adr/: shared language and consequential decisions.
