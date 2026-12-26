@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-### Blackwall 0.2.0 candidate
+## Blackwall 0.2.0 · 2026-12-26 UTC
 
 - Restrict GitHub reviews to named repositories, reject mismatched local clones and allow remote-only reviews of listed repositories.
 - Apply owner-supplied exceptions to matching, unexpired control gaps. Keep independent findings and changed controls visible.
 - Add resumable evaluation, transcript scoring, interactive checks and a separate model comparison. Opus remains the default.
 - [Deployment decision and recovery](evaluations/blackwall/runs/0.2-deployment.md)
+
+## Earlier milestones
 
 ### M7 Blackwall Build — 2026-12-06 to 2026-12-08
 - agents/blackwall.md (claude-opus-5-5, `dontAsk`, tools `Read, Glob, Grep, mcp__github__*`, frontmatter Repo-scope hook with `onFailure: block`); definition sha256 prefix 6aaf495ed86e.

@@ -5,7 +5,7 @@
 ## Before you start
 
 Use the Cyberdeck checkout with Git, uv and Python 3.13 or newer. For agent
-sessions, sign in to Claude Code. The 0.1.0 release manifests record Claude Code
+sessions, sign in to Claude Code. The release manifests record Claude Code
 2.1.332. The installer checks the exact evaluated version. Blackwall also uses
 a [separate login](guides/blackwall.md#one-time-setup).
 
@@ -29,7 +29,7 @@ Replace example paths and names before running them.
 | `launch` | Start [Ripperdoc](guides/ripperdoc.md) in the current workspace. |
 | `launch --agent ripperdoc --workspace ~/dev/cyberdeck` | Select a Cyberdeck workspace explicitly. |
 | `launch --agent blackwall --scope ~/dev/my-service --task "Run a control review."` | Start [Blackwall](guides/blackwall.md) with a directory and question. |
-| `launch --agent blackwall --scope ~/dev/my-service --repo my-service` | Requires the 0.2 development launcher. Restrict GitHub access to the named repository. Repeat `--repo` for several. |
+| `launch --agent blackwall --scope ~/dev/my-service --repo my-service` | Restrict GitHub access to the named repository. Repeat `--repo` for several. |
 
 Append `--dry-run` to check launch prerequisites and print the proposed command.
 `--print-settings` previews configuration without completing launch checks.
@@ -45,7 +45,7 @@ covers evaluation-only options.
 | --- | --- |
 | `validate specs/ripperdoc.md` | Check the spec, approval freshness and definition alignment. |
 | `agent-json agents/ripperdoc.md` | Validate the definition and print session JSON without installing it. |
-| `install releases/ripperdoc-0.1.0.yaml` | Preview the release diff and checks. Use the [tagged checkout](guides/blackwall.md#one-time-setup) for Blackwall 0.1.0. |
+| `install releases/ripperdoc-0.1.0.yaml` | Preview the release diff and checks. For [Blackwall](guides/blackwall.md#one-time-setup), use `install releases/blackwall-0.2.0.yaml`. |
 | `rollback ripperdoc` | Preview restoring the previous definition or removing a fresh installation. |
 
 Install and rollback default to a dry run. Add `--apply` only after reviewing
