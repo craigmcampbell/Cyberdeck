@@ -25,7 +25,7 @@ env -u BLACKWALL_GITHUB_TOKEN uv run cyberdeck launch --agent blackwall \
 
 ## Status
 - Design baseline confirmed by the owner on 2026-12-05 (revision 29e5a79).
-- Milestones M1–M6 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). Blackwall **0.1.0 released**. Version 0.2 is in development. See IMPLEMENTATION.md.
+- Milestones M1–M6 complete; Ripperdoc **0.1.0 released** 2026-12-05 (installed to ~/.claude/agents/; start it with `cyberdeck launch`). Blackwall **0.2.0 released**. See the [review guide](docs/guides/blackwall.md). See IMPLEMENTATION.md.
 - Tooling: `uv run cyberdeck validate specs/<agent>.md` (spec schema, approval freshness, definition alignment), `uv run cyberdeck agent-json agents/<agent>.md` (definition syntax and policy), `uv run pytest`.
 - Smoke test before installation: `scripts/smoke-session.sh [--canary]` (disposable workspace, session-only agent, launcher rules).
 

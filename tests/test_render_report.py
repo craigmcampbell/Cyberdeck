@@ -229,3 +229,17 @@ def test_no_temporary_file_left_behind(tmp_path):
     report.write_text("x")
     run_cli(report)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["r.html", "r.md"]
+
+
+@pytest.mark.parametrize("include", [False, True])
+def test_optional_owner_section(include):
+    template = (Path(__file__).parents[1] / "templates/security-assessment.md").read_text()
+    before, rest = template.split("## Accepted by owner")
+    _, after = rest.split("## Hypotheses and not assessable")
+    entry = "## Accepted by owner\nledger — required-review — temporary — 2030-01-01\n"
+    report = before + (entry if include else "") + "## Hypotheses and not assessable" + after
+    result = render_report.render(report, "Assessment")
+    assert not result.warnings
+    assert ("Accepted by owner" in result.html) == include
+    if include:
+        assert result.html.index("Findings") < result.html.index("required-review") < result.html.index("Hypotheses")

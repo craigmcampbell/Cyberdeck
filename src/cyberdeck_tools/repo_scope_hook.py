@@ -17,6 +17,12 @@ unless `CYBERDECK_BLACKWALL_CONFIG` names one of exactly two files in that folde
 `blackwall.toml` or `blackwall-eval.toml` (the synthetic evaluation org). Any other
 value, including a path, denies every call: a scope repository's settings must not
 be able to point the hook at an org of its choosing.
+
+Repository list (Blackwall 0.2, V5, V6; ADR-0011 amendment): when the launcher sets
+`CYBERDECK_BLACKWALL_REPOS` (comma-separated names, from `--repo`), owner-shape calls must
+name a listed `repo`, a call naming the org with no `repo` is denied, and searches may scope
+only with `repo:<org>/<listed name>` (a bare `org:` is denied). An invalid list denies every
+call. Without the variable, access is the whole org as in v0.1.
 """
 
 from __future__ import annotations
@@ -36,6 +42,8 @@ CONFIG_NAME = "blackwall.toml"
 EVAL_CONFIG_NAME = "blackwall-eval.toml"
 CONFIG_ENV = "CYBERDECK_BLACKWALL_CONFIG"
 CONFIG_KEY = "github_org"
+REPOS_ENV = "CYBERDECK_BLACKWALL_REPOS"
+MAX_REPOS = 50
 TOOL_PREFIX = "mcp__github__"
 EXIT_ALLOW = 0
 EXIT_DENY = 2
@@ -67,6 +75,21 @@ class Deny(Exception):
 
 def valid_login(value: Any) -> bool:
     return isinstance(value, str) and len(value) <= 39 and _LOGIN_RE.fullmatch(value) is not None
+
+
+def valid_repo_name(value: Any) -> bool:
+    return isinstance(value, str) and _REPO_NAME_RE.fullmatch(value) is not None and value not in {".", ".."}
+
+
+def load_repos(environ: Mapping[str, str]) -> frozenset[str] | None:
+    """The listed repositories (lower-case), or None when access is the whole org."""
+    raw = environ.get(REPOS_ENV)
+    if raw is None:
+        return None
+    names = [name.strip() for name in raw.split(",")]
+    if not names or len(names) > MAX_REPOS or not all(valid_repo_name(n) for n in names):
+        raise Deny(f"repository list invalid: {REPOS_ENV} must be 1-{MAX_REPOS} comma-separated repository names")
+    return frozenset(n.lower() for n in names)
 
 
 def config_path(environ: Mapping[str, str]) -> Path:
@@ -102,12 +125,14 @@ def _check_owner(tool_input: dict[str, Any], org: str) -> None:
         raise Deny("`owner` is not the authorized org")
 
 
-def _check_repo(tool_input: dict[str, Any]) -> None:
+def _check_repo(tool_input: dict[str, Any], repos: frozenset[str] | None = None) -> None:
     if "owner" not in tool_input:
         raise Deny("`repo` given without `owner`")
     repo = tool_input["repo"]
-    if not isinstance(repo, str) or _REPO_NAME_RE.fullmatch(repo) is None or repo in {".", ".."}:
+    if not valid_repo_name(repo):
         raise Deny("`repo` is not a plain repository name")
+    if repos is not None and repo.lower() not in repos:
+        raise Deny("`repo` is not one of the listed repositories")
 
 
 def _tokenize(query: str) -> list[str]:
@@ -131,14 +156,14 @@ def _tokenize(query: str) -> list[str]:
     return tokens
 
 
-def _check_query(query: Any, org: str) -> None:
+def _check_query(query: Any, org: str, repos: frozenset[str] | None = None) -> None:
     if not isinstance(query, str):
         raise Deny("search `query` is not a string")
     if any(not ch.isprintable() and not ch.isspace() for ch in query):
         raise Deny("search query contains control characters")
     if "(" in query or ")" in query:
         raise Deny("search query contains parentheses")
-    has_org = False
+    has_org = has_repo = False
     for token in _tokenize(query):
         if token.lower() in _BOOLEAN_OPERATORS:
             raise Deny("search query contains a boolean operator")
@@ -155,16 +180,23 @@ def _check_query(query: Any, org: str) -> None:
             owner, sep, repo = value.partition("/")
             if not sep or not _same_login(owner, org) or _REPO_NAME_RE.fullmatch(repo) is None:
                 raise Deny("search `repo:` qualifier is not a repository in the authorized org")
+            if repos is not None and repo.lower() not in repos:
+                raise Deny("search `repo:` qualifier is not one of the listed repositories")
+            has_repo = True
+        elif repos is not None:
+            raise Deny(f"search `{name}:` qualifier is not allowed when access is limited to listed repositories")
         elif not _same_login(value, org):
             raise Deny(f"search `{name}:` qualifier is not the authorized org")
         elif name == "org":
             has_org = True
-    if not has_org:
+    if repos is not None and not has_repo:
+        raise Deny("search query lacks a `repo:` qualifier for a listed repository")
+    if repos is None and not has_org:
         raise Deny("search query lacks an `org:` qualifier for the authorized org")
 
 
-def decide(event: Any, org: str) -> None:
-    """Return None to allow; raise Deny otherwise."""
+def decide(event: Any, org: str, repos: frozenset[str] | None = None) -> None:
+    """Return None to allow; raise Deny otherwise. `repos`: the listed repositories, or None (whole org)."""
     if not isinstance(event, dict):
         raise Deny("hook input is not a JSON object")
     tool = event.get("tool_name")
@@ -183,10 +215,12 @@ def decide(event: Any, org: str) -> None:
         raise Deny("unrecognised argument shape (no `owner` or `query`)")
     if has_owner:
         _check_owner(tool_input, org)
+        if repos is not None and "repo" not in tool_input:
+            raise Deny("call names the org but no repository, and access is limited to listed repositories")
     if "repo" in tool_input:
-        _check_repo(tool_input)
+        _check_repo(tool_input, repos)
     if has_query:
-        _check_query(tool_input["query"], org)
+        _check_query(tool_input["query"], org, repos)
 
 
 def run(stdin: TextIO, stderr: TextIO, environ: Mapping[str, str]) -> int:
@@ -198,7 +232,8 @@ def run(stdin: TextIO, stderr: TextIO, environ: Mapping[str, str]) -> int:
             event = json.loads(raw)
         except ValueError:
             raise Deny("hook input is not valid JSON") from None
-        decide(event, load_org(config_path(environ)))
+        repos = load_repos(environ)
+        decide(event, load_org(config_path(environ)), repos)
     except Deny as denial:
         reason = str(denial)
     except Exception as error:  # fail closed on anything unexpected

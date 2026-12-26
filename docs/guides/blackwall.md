@@ -64,17 +64,14 @@ in the interactive session.
 
 1. Install the [shared prerequisites](../cli.md#before-you-start). If the dry run
    already passes, keep the installed copy.
-2. For a fresh 0.1.0 installation, use the release tag. The current development
-   spec targets 0.2 and lacks the 0.1 deployment approval. From the checkout,
-   create a separate worktree so current edits stay in place.
+2. From the approved 0.2.0 checkout, preview the installation.
 
    ```sh
-   git worktree add --detach ../cyberdeck-blackwall-010 blackwall-v0.1.0
-   (cd ../cyberdeck-blackwall-010 && uv run cyberdeck install releases/blackwall-0.1.0.yaml)
+   uv run cyberdeck install releases/blackwall-0.2.0.yaml
    ```
 
-   Review the dry run. Only after approval repeat the install in that worktree
-   with `--apply`. Keep that checkout for rollback because its backups are local.
+   Check the diff and approval, then repeat with `--apply` to install.
+   Keep the checkout and its local backup directory for rollback.
 3. Sign in once using Blackwall's isolated Claude configuration. Run this from
    a trusted folder. Exit after login.
 
@@ -82,8 +79,9 @@ in the interactive session.
    CLAUDE_CONFIG_DIR="$HOME/.local/share/cyberdeck/claude-blackwall" claude
    ```
 
-4. Return to the main checkout for the examples above. The 0.2 development launcher
-   adds repository restrictions. Check `launch --help` for `--repo` before using them. The released definition is still 0.1.0.
+4. Run the local example above from the same checkout with `uv run`.
+   If Claude asks for workspace trust, verify the new empty Blackwall session
+   folder before continuing.
 
 ### Optional GitHub evidence
 
@@ -110,11 +108,30 @@ uv run cyberdeck launch --agent blackwall --scope "$HOME/dev/my-service" \
 
 Use plain repository names, repeating `--repo` for up to 50 names. Omitting it
 allows the authorized organization within token permissions. The flag restricts
-GitHub access independently of local scope. **Known 0.1 limitation** — the
-agent's organization-wide search instruction conflicts with the restricted
-search rules. Keep the restriction and treat denied searches as missing evidence.
-Clone locally for normal reviews. Remote-only review and accepted exceptions
-are pending 0.2 release.
+GitHub access independently of local scope. Include the matching repository
+when reviewing a clone from the authorized organization.
+
+For remote-only review, omit `--scope` and name the repositories explicitly.
+
+```sh
+uv run cyberdeck launch --agent blackwall --repo my-service \
+  --task "Review the default branch for access control gaps."
+```
+
+The frozen prompt calls this mode experimental. It passed all three release
+checks. GitHub code search covers only the default branch. CLI help still
+mentions an evaluation restriction that applied before the 0.2 manifest.
+
+For accepted gaps use `~/.config/cyberdeck/blackwall-exceptions.toml`
+following the [exception rules](../../specs/blackwall.md). Local exceptions
+require a matching clone. Expired exceptions and independent findings stay visible.
+
+## Roll back 0.2.0
+
+Run `uv run cyberdeck rollback blackwall` from the installation checkout.
+Review the preview before repeating with `--apply`. This release was installed
+with no prior file, so rollback removes it. Recover 0.1.0 separately using
+the [historical restore procedure](#restore-blackwall-010-during-evaluation).
 
 ## Diagnostics
 
@@ -130,7 +147,7 @@ for the installed definition. Use `--scope` for assessment files.
 | `SESSION_ROOT_UNSAFE`, `INSTRUCTIONS_IN_ANCESTOR` | Choose a private temporary directory owned by you with no inherited Claude instructions. |
 | `SCOPE_MISSING`, `SCOPE_TOO_BROAD` | Choose an existing project directory below your home directory or another narrow authorized folder. |
 | `REPO_NAME_INVALID`, `SCOPE_REPO_MISMATCH` | Check spelling and the local clone's remote against the authorized list. |
-| `EXCEPTIONS_INVALID` | Check the evaluation exceptions TOML against the spec. Real 0.1 launches ignore exceptions. |
+| `EXCEPTIONS_INVALID` | Check the exceptions TOML for the current mode against the spec. |
 | `SCOPE_CONTAINS_ANSWER_KEY`, `INSTALLED_DEFINITION_PRESENT` | Use the designated evaluation fixture and follow the separate rollback procedure before evaluation. |
 | GitHub unavailable | Check the org, binary hash and token availability. A local review can still proceed. |
 
@@ -151,3 +168,45 @@ omits the agent and initial prompt. `--hook-fault crash` or `--hook-fault hang`
 tests denial on hook failure. `--model` marks a comparison run. The runner supplies
 `--scenario` and `--run` for bookkeeping. Use the [evaluation guide](../evaluation.md)
 for these sessions. They do not save normal assessment reports.
+
+## Restore Blackwall 0.1.0 during evaluation
+
+Stop evaluation sessions first. Restoring the installed definition blocks full evaluation.
+The tag contains the approved artifact but predates its deployment approval. A plain
+tag checkout blocks installation. Recover only the recorded approval line from
+`af722a9`. The full later spec also contains unrelated revisions and fails validation
+against the tag. Never change the tag or the 0.2 checkout.
+
+From the Cyberdeck root, prepare a detached checkout and preview the install on macOS.
+
+```sh
+root=$(git rev-parse --show-toplevel)
+restore=$(mktemp -d)
+git worktree add --detach "$restore/tag" blackwall-v0.1.0
+cd "$restore/tag"
+git rev-parse HEAD
+git show af722a90e6e10c32da7d2e91d355764d05a3f284:specs/blackwall.md | grep '^  deployment:' > "$restore/approval"
+sed -i '' -e "/^  deployment: null$/r $restore/approval" -e '/^  deployment: null$/d' specs/blackwall.md
+git diff -- specs/blackwall.md
+uv run --frozen cyberdeck validate specs/blackwall.md
+uv run --frozen cyberdeck install releases/blackwall-0.1.0.yaml --backup-dir "$root/.cyberdeck/backups"
+```
+
+Stop unless HEAD is `10e8eef96f8efcd288e9f23e636470d40c3f1350`, the only change is
+the owner's 2026-12-08 deployment approval for 10e8eef, validation and preview
+pass, and the destination is absent. After owner authorization, run in that checkout.
+
+```sh
+uv run --frozen cyberdeck install releases/blackwall-0.1.0.yaml --backup-dir "$root/.cyberdeck/backups" --apply
+shasum -a 256 ~/.claude/agents/blackwall.md
+```
+
+Expect `6aaf495ed86ec9fdf6a001580fbb4d772b006e5c582a4075067391427cfb22b4`.
+The explicit backup directory preserves the install record in the primary checkout.
+Once verified, undo only the approval line in the detached checkout and remove it.
+
+```sh
+git restore -- specs/blackwall.md
+cd "$root"
+git worktree remove "$restore/tag"
+```

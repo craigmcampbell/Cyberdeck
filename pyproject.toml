@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cyberdeck = "cyberdeck_tools.cli:main"
+cyberdeck = "cyberdeck_tools.automation:main"
 
 [build-system]
 # Matches installed uv 0.12.2; bump deliberately when uv is upgraded.

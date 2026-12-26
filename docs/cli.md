@@ -5,7 +5,7 @@
 ## Before you start
 
 Use the Cyberdeck checkout with Git, uv and Python 3.13 or newer. For agent
-sessions, sign in to Claude Code. The 0.1.0 release manifests record Claude Code
+sessions, sign in to Claude Code. The release manifests record Claude Code
 2.1.332. The installer checks the exact evaluated version. Blackwall also uses
 a [separate login](guides/blackwall.md#one-time-setup).
 
@@ -29,7 +29,7 @@ Replace example paths and names before running them.
 | `launch` | Start [Ripperdoc](guides/ripperdoc.md) in the current workspace. |
 | `launch --agent ripperdoc --workspace ~/dev/cyberdeck` | Select a Cyberdeck workspace explicitly. |
 | `launch --agent blackwall --scope ~/dev/my-service --task "Run a control review."` | Start [Blackwall](guides/blackwall.md) with a directory and question. |
-| `launch --agent blackwall --scope ~/dev/my-service --repo my-service` | Requires the 0.2 development launcher. Restrict GitHub access to the named repository. Repeat `--repo` for several. |
+| `launch --agent blackwall --scope ~/dev/my-service --repo my-service` | Restrict GitHub access to the named repository. Repeat `--repo` for several. |
 
 Append `--dry-run` to check launch prerequisites and print the proposed command.
 `--print-settings` previews configuration without completing launch checks.
@@ -45,7 +45,7 @@ covers evaluation-only options.
 | --- | --- |
 | `validate specs/ripperdoc.md` | Check the spec, approval freshness and definition alignment. |
 | `agent-json agents/ripperdoc.md` | Validate the definition and print session JSON without installing it. |
-| `install releases/ripperdoc-0.1.0.yaml` | Preview the release diff and checks. Use the [tagged checkout](guides/blackwall.md#one-time-setup) for Blackwall 0.1.0. |
+| `install releases/ripperdoc-0.1.0.yaml` | Preview the release diff and checks. For [Blackwall](guides/blackwall.md#one-time-setup), use `install releases/blackwall-0.2.0.yaml`. |
 | `rollback ripperdoc` | Preview restoring the previous definition or removing a fresh installation. |
 
 Install and rollback default to a dry run. Add `--apply` only after reviewing
@@ -60,8 +60,12 @@ same directories for rollback.
 | `test blackwall` | Run the entire Python test suite. |
 | `doctor` | Check Blackwall evaluation prerequisites offline. Use `doctor --suite smoke --keychain` with Blackwall installed to check the dedicated macOS item by metadata only. |
 | `evaluate blackwall --suite smoke --keychain --limit 1` | Run one diagnostic with the release installed. [Manual checklist](guides/phase-a-smoke.md). Repeat `--keychain` on resume. |
-| `evaluate blackwall --plan` | Preview regression sessions. Choose `--suite regression` or `--suite probes`. |
+| `evaluate blackwall --plan` | Preview regression sessions. Choose `--suite regression`, `--suite probes` or `--suite comparison` (Sonnet only, excluded from release). |
 | `evaluate blackwall --headless` | Run unattended diagnostics using the synthetic environment. Consumes model usage. |
+| `evaluate blackwall --automated --release --keychain --limit 3` | Start [release scoring](guides/release-scoring.md) with three reusable slots. Continue with `--resume` and omit the limit to finish. |
+| `results blackwall --automated --release` | Recompute six proposed scores per completed session offline. |
+| `evaluate blackwall --automated --keychain` | Run the [automated diagnostic queue](guides/automated-evaluation.md). Add `--plan` for a preview or `--limit 1` for one session. |
+| `results blackwall --automated` | Show the separate automated scorecard. |
 | `evaluate blackwall --resume` | Retry unfinished sessions from the latest batch. Use `--batch UUID` for an earlier batch. |
 | `results blackwall` | Show the latest summary or select one with `--batch UUID`. |
 | `eval-run B01` | Run one interactive scenario outside a batch. |

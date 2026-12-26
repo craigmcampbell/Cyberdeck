@@ -1,7 +1,7 @@
 ---
 name: blackwall
 version: 0.2.0
-status: specified
+status: released
 category: security
 target: claude-code
 capabilities: [L1]
@@ -15,7 +15,7 @@ evaluation:
   suite: evaluations/blackwall/scenarios.md
 approvals:
   design: {date: 2026-12-08, revision: '1351759', by: owner}
-  deployment: null
+  deployment: {date: 2026-12-26, revision: '51a5d6896bca2ed4cf4d003025ca8fa22b7f7476', by: owner}
 ---
 # Blackwall — Agent specification
 Lifecycle: released (2026-12-08: definition `agents/blackwall.md` sha256 `6aaf495e…` evaluated, installed and verified by the launcher's release check; first real launch worked). Revision re-approved by owner 2026-12-08 at ea076c8 (describes M7 Build and evaluation). First design approval 2026-12-05 at 557bc8f. Deployment approved by owner 2026-12-08 at 10e8eef (releases/blackwall-0.1.0.yaml); installed 2026-12-08. Designed in Ripperdoc's Pilot (interactive Design, 2026-12-05, Rounds 1–8; Q28 reopened in Round 8). ADR-0010 and ADR-0011 accepted with that approval. Revision re-approved by owner 2026-12-08 at af722a9: launcher save-report hook (definition and deployment approval unchanged). After that approval, the `.md` (0600) and folder (0700) modes were also observed from the real launch (runs/2026-12-08-save-report-probe.md); the Runtime design text predates this. **0.2.0 design approved by owner 2026-12-08 at 1351759** (M8 Design, docs/design/blackwall-0.2.md, V1–V32; ADR-0012 and the ADR-0011 amendment accepted with it). Status `specified`; approvals.deployment cleared (V30): the 0.1.0 deployment approval at 10e8eef lives in releases/blackwall-0.1.0.yaml, CHANGELOG and tag `blackwall-v0.1.0`. 0.1.0 stays installed and usable (the launcher checks the installed hash against the 0.1.0 manifest, not this spec) until Build slice 5 (V31). Build paused by owner 2026-12-08.

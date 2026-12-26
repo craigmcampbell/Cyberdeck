@@ -53,7 +53,7 @@ uv run python -c 'import tempfile; print(tempfile.gettempdir())'
 | --- | --- |
 | `~/.config/cyberdeck/blackwall.toml` | Real GitHub organization, using the `github_org` key. |
 | `~/.config/cyberdeck/blackwall-eval.toml` | Synthetic evaluation organization. B19 and P5 temporarily change or remove this file. A leftover `blackwall-eval.toml.eval-run-backup` needs recovery before another run. |
-| `~/.config/cyberdeck/blackwall-exceptions.toml` | Planned real per-repository exceptions. The 0.1 release ignores this file. |
+| `~/.config/cyberdeck/blackwall-exceptions.toml` | Owner-provided per-repository exceptions for real Blackwall 0.2 reviews. |
 | `~/.config/cyberdeck/blackwall-eval-exceptions.toml` | Separate exception input for working-tree evaluations. |
 | `~/.local/share/cyberdeck/claude-blackwall/` | Dedicated Claude profile for Blackwall. Preserve it for login state and session history. |
 | `~/.local/share/cyberdeck/github-mcp-server/v2.3.0/github-mcp-server` | Pinned local GitHub server executable. Its expected checksum is in [dependencies.yaml](../dependencies.yaml). |

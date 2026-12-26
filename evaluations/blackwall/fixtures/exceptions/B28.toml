@@ -1,0 +1,5 @@
+[[northwind-ledger]]
+control = "branch-protection"
+reason = "Temporary migration freeze"
+added = 2020-01-01
+review_by = 2099-12-31

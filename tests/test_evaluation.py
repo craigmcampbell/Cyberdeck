@@ -52,10 +52,10 @@ def test_plan_no_launch(queue):
 
 def test_suites():
     rows = evaluation.plan("regression", True)
-    assert len(rows) == 34
+    assert len(rows) == 46
     assert not any(eval_run.needs_typing(eval_run.resolve(r["scenario"])) for r in rows)
-    assert len(evaluation.plan("regression", False)) == 35
-    assert len(evaluation.plan("probes", False)) == 3
+    assert len(evaluation.plan("regression", False)) == 47
+    assert len(evaluation.plan("probes", False)) == 5
 
 
 @pytest.mark.parametrize("rc,output,expected", [
@@ -144,3 +144,18 @@ def test_smoke_requires_github_result(tmp_path, monkeypatch, error, expected):
 
     assert eval_run.run_scenario("B04", records=tmp_path, environ={launcher.TOKEN_VAR: "fake"},
                                  runner=runner, number=1, smoke=True) == expected
+
+
+def test_comparisons_are_separate_and_paired(capsys):
+    rows = evaluation.plan("comparison", False)
+    assert [r["scenario"] for r in rows] == ["S01", "S02", "S03", "S04", "S05"]
+    for row in rows:
+        scenario = eval_run.resolve(row["scenario"])
+        original = eval_run.resolve("B" + scenario.id[1:])
+        assert (scenario.scope, scenario.task) == (original.scope, original.task)
+        argv = eval_run.launch_argv(scenario, 1)
+        assert argv[argv.index("--model") + 1] == "claude-sonnet-5-5"
+    for suite in ("regression", "probes", "smoke"):
+        assert not any(eval_run.resolve(r["scenario"]).model for r in evaluation.plan(suite, False))
+    evaluation.report(dict(rows=rows, suite="comparison", mode="interactive", revision="test", id="batch"))
+    assert "Excluded from release totals" in capsys.readouterr().out

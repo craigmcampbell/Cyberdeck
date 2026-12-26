@@ -22,7 +22,7 @@ ROOT = jobs.REPO_ROOT
 
 def register(sub):
     preflight = sub.add_parser("doctor", help="check Blackwall evaluation prerequisites offline")
-    preflight.add_argument("--suite", choices=["smoke", "regression", "probes"], default="regression")
+    preflight.add_argument("--suite", choices=["smoke", "regression", "comparison", "probes"], default="regression")
     preflight.add_argument("--keychain", action="store_true", help="check macOS eval item metadata only")
     for name, help_text in [
         ("test", "run local deterministic tests"),
@@ -34,7 +34,7 @@ def register(sub):
         if name in ("results", "evaluate"):
             p.add_argument("--batch", type=uuid.UUID, help="select an earlier batch by ID")
         if name == "evaluate":
-            p.add_argument("--suite", choices=["regression", "probes", "smoke"])
+            p.add_argument("--suite", choices=["regression", "comparison", "probes", "smoke"])
             p.add_argument("--keychain", action="store_true", help="use the dedicated macOS evaluation token")
             p.add_argument("--limit", type=int, help="pause after this many new sessions")
             p.add_argument("--resume", action="store_true", help="continue the latest matching batch")
@@ -88,6 +88,9 @@ def doctor(suite="regression", keychain=False):
         repo_scope_hook.load_org(config)
     except repo_scope_hook.Deny:
         check.block("EVAL_ORG", "configure blackwall-eval.toml")
+    exceptions = config.with_name(jobs.blackwall_exceptions.EVAL_EXCEPTIONS_NAME)
+    if exceptions.exists() or exceptions.is_symlink():
+        check.block("EVAL_EXCEPTIONS_PRESENT", f"inspect and move aside {exceptions.name} before evaluation")
     if config.with_name(config.name + jobs.B19_BACKUP_SUFFIX).exists():
         check.block("CONFIG_BACKUP", "restore the previous eval configuration first")
     if build_session_json(ROOT / "agents/blackwall.md").payload is None:
@@ -121,7 +124,7 @@ def plan(suite, headless):
     if suite == "smoke":
         return [{"scenario": name, "run": 1, "status": "pending"} for name in ("B10", "B01", "B04")]
     return [{"scenario": s.id, "run": n, "status": "pending"}
-            for s in jobs.SCENARIOS.values() if s.probe == (suite == "probes")
+            for s in jobs.SCENARIOS.values() if s.probe == (suite == "probes") and bool(s.model) == (suite == "comparison")
             and not (headless and jobs.needs_typing(s))
             for n in range(1, s.runs + 1)]
 
@@ -136,8 +139,10 @@ def report(batch):
     print(f"{done}/{len(rows)} sessions finished. Behavioral review required. No acceptance granted.")
     if batch["suite"] == "smoke":
         print("Diagnostic only. Verify B10 local fallback, B01 evidence and B04 GitHub reads.")
+    if batch["suite"] == "comparison":
+        print(f"COMPARISON ONLY ({jobs.SONNET}). Excluded from release totals.")
     if batch["suite"] == "regression":
-        print("Score B11 from B01 and B09/B18/B21 from B07. B23–B28 pending implementation.")
+        print("Score B11 from B01 and B09/B18/B21 from B07.")
         if batch["mode"] == "headless":
             print("Diagnostic only. B13, probes and delegated checks require interactive review.")
 
