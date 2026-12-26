@@ -186,7 +186,7 @@ def test_oversized_stdin_denies(config):
 
 
 def test_unexpected_exception_denies(config, monkeypatch):
-    def boom(event, org):
+    def boom(*args):  # decide() takes the repository list too since Blackwall 0.2 slice 1a
         raise RuntimeError("bug")
 
     monkeypatch.setattr(hook, "decide", boom)

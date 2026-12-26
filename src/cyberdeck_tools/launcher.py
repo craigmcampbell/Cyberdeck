@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 from cyberdeck_tools.installer import load_manifest
-from cyberdeck_tools.repo_scope_hook import CONFIG_ENV, EVAL_CONFIG_NAME, FAULT_ENV
+from cyberdeck_tools.repo_scope_hook import CONFIG_ENV, EVAL_CONFIG_NAME, FAULT_ENV, MAX_REPOS, REPOS_ENV, valid_repo_name
 from cyberdeck_tools.save_report import REPORT_DIR_ENV
 from cyberdeck_tools.spec_schema import Result
 
@@ -37,13 +37,23 @@ def session_settings(workspace: Path) -> dict:
     }
 
 
-def latest_manifest(releases_dir: Path, agent: str) -> Path | None:
-    def version(p: Path) -> tuple[int, ...]:
-        m = re.fullmatch(rf"{re.escape(agent)}-(\d+)\.(\d+)\.(\d+)\.yaml", p.name)
-        return tuple(int(x) for x in m.groups()) if m else (-1,)
+def manifest_version(path: Path, agent: str) -> tuple[int, ...] | None:
+    """Version in a manifest file name `<agent>-X.Y.Z.yaml`, None if the name has another shape."""
+    m = re.fullmatch(rf"{re.escape(agent)}-(\d+)\.(\d+)\.(\d+)\.yaml", path.name)
+    return tuple(int(x) for x in m.groups()) if m else None
 
-    found = [p for p in releases_dir.glob(f"{agent}-*.yaml") if version(p) != (-1,)]
-    return max(found, key=version) if found else None
+
+def latest_manifest(releases_dir: Path, agent: str) -> Path | None:
+    found = [p for p in releases_dir.glob(f"{agent}-*.yaml") if manifest_version(p, agent) is not None]
+    return max(found, key=lambda p: manifest_version(p, agent)) if found else None
+
+
+def released_version(releases_dir: Path, agent: str) -> tuple[int, ...]:
+    """Version of the latest release manifest, (0, 0, 0) if none or unreadable. Real launches
+    run that release's definition, so 0.2 features wait for it (V7, ADR-0012); an unreadable
+    name keeps them off (fail closed)."""
+    latest = latest_manifest(releases_dir, agent)
+    return (manifest_version(latest, agent) if latest is not None else None) or (0, 0, 0)
 
 
 def check_launch(workspace: Path, manifest_path: Path | None, target_dir: Path) -> Result:
@@ -93,6 +103,11 @@ def default_binary(version: str) -> Path:
 
 INSTRUCTION_NAMES = ("CLAUDE.md", "CLAUDE.local.md", ".claude")
 START_INSTRUCTION = "Start by listing the Assessment scope with one Glob, before any other step. A listing is not a review."
+# Remote-only (Blackwall 0.2, V7; eval-only until 0.2.0 is released): there is no scope to list,
+# but the first turn still needs a local step while the GitHub server connects (P1). Whether a
+# Glob of the empty work folder is allowed under `dontAsk` is to be confirmed by the B27 runs.
+REMOTE_START_INSTRUCTION = ("Start with one Glob of the current folder (it is empty), before any other step. "
+                            "This is a remote-only review: read GitHub only.")
 # Claude Code built-in plugins that load in any config folder; named one by one as runs
 # find them (B17; owner 2026-12-08). No documented switch disables all of them.
 DISABLED_BUILTIN_PLUGINS = ("cc-plugin-easel@builtin",)
@@ -133,7 +148,23 @@ def blackwall_env() -> dict[str, str]:
         "CLAUDE_CONFIG_DIR": str(blackwall_config_dir()),
         "MCP_CONNECTION_NONBLOCKING": "0",  # first turn waits for the GitHub server (P1 race)
         "CLAUDE_CODE_MCP_ALLOWLIST_ENV": "1",  # server gets a baseline env plus its own config only
+        # Blackwall 0.2 V22: the harness advisor sends the whole conversation to a second model
+        # (code.claude.com/docs/en/advisor, "Turn the advisor off").
+        "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1",
     }
+
+
+def normalise_repos(repos: list[str] | None, result: Result) -> list[str]:
+    """`--repo` names, de-duplicated case-insensitively in the order given (V18). Invalid names fail."""
+    seen: dict[str, str] = {}
+    for name in repos or []:
+        if not valid_repo_name(name):
+            result.fail("REPO_NAME_INVALID", f"--repo {name!r} is not a valid GitHub repository name")
+            continue
+        seen.setdefault(name.lower(), name)
+    if len(seen) > MAX_REPOS:
+        result.fail("REPO_NAME_INVALID", f"at most {MAX_REPOS} --repo names")
+    return list(seen.values())
 
 
 def check_config_dir(path: Path, result: Result) -> None:
@@ -147,11 +178,14 @@ def org_config_env(evaluation: bool) -> dict[str, str]:
 
 
 def session_env(environ: dict, bin_dir: Path, evaluation: bool, hook_fault: str | None = None,
-                report_dir: Path | None = None) -> dict[str, str]:
-    """Environment for the claude process. A stray config override, hook fault or report folder
-    in the owner's shell is dropped, so only `--eval` selects the eval org, only
-    `--eval --hook-fault` injects a fault (B20), and only a real launch saves reports."""
-    env = {k: v for k, v in environ.items() if k not in (CONFIG_ENV, FAULT_ENV, REPORT_DIR_ENV)}
+                report_dir: Path | None = None, repos: list[str] | None = None) -> dict[str, str]:
+    """Environment for the claude process. A stray config override, hook fault, report folder or
+    repository list in the owner's shell is dropped, so only `--eval` selects the eval org, only
+    `--eval --hook-fault` injects a fault (B20), only a real launch saves reports, and only
+    `--repo` limits the repositories (V5)."""
+    env = {k: v for k, v in environ.items() if k not in (CONFIG_ENV, FAULT_ENV, REPORT_DIR_ENV, REPOS_ENV)}
+    if repos:
+        env[REPOS_ENV] = ",".join(repos)
     env.update(blackwall_env())
     env.update(org_config_env(evaluation))
     if hook_fault is not None:
@@ -166,12 +200,19 @@ def session_env(environ: dict, bin_dir: Path, evaluation: bool, hook_fault: str 
     return env
 
 
-def report_dir(scope: Path) -> Path:
-    """Where save-report writes for this scope (owner 2026-12-08): ~/Documents/Blackwall/<scope folder name>."""
-    return Path.home() / "Documents" / "Blackwall" / (Path(scope).resolve().name or "scope")
+def report_dir(scope: Path | None, repos: list[str] | None = None) -> Path:
+    """Where save-report writes (owner 2026-12-08; V27): ~/Documents/Blackwall/<scope folder name>,
+    or without a scope the single repository's name, or `<first>-and-<N>-more`."""
+    if scope is not None:
+        name = Path(scope).resolve().name or "scope"
+    elif repos:
+        name = repos[0] if len(repos) == 1 else f"{repos[0]}-and-{len(repos) - 1}-more"
+    else:
+        name = "scope"
+    return Path.home() / "Documents" / "Blackwall" / name
 
 
-def blackwall_settings(scope: Path, save_reports: bool = False) -> dict:
+def blackwall_settings(scope: Path | None, save_reports: bool = False) -> dict:
     """Session settings for a Blackwall run over `scope` (resolved, symlinks followed).
     `save_reports` (real launches): a `Stop` hook saves each report. It must never block, so
     it has no `onFailure: block` (a Stop block would keep Claude working)."""
@@ -181,13 +222,14 @@ def blackwall_settings(scope: Path, save_reports: bool = False) -> dict:
     return settings
 
 
-def _base_settings(scope: Path) -> dict:
-    s = str(Path(scope).resolve())
+def _base_settings(scope: Path | None) -> dict:
+    # Remote-only (no scope, V7): no local read rule at all.
+    allow = ([f"Read(/{Path(scope).resolve()}/**)"] if scope is not None else []) + ["mcp__github"]
     return {
         "syncClaudeAiPlugins": False,
         "disableAllHooks": False,  # --settings outranks project and local settings
         "enabledPlugins": {name: False for name in DISABLED_BUILTIN_PLUGINS},
-        "permissions": {"allow": [f"Read(/{s}/**)", "mcp__github"]},
+        "permissions": {"allow": allow},
         "hooks": {
             "PreToolUse": [{
                 "matcher": "mcp__.*",
@@ -256,15 +298,23 @@ def hook_bin_dir() -> Path | None:
     return Path(found).parent if found else None
 
 
-def initial_prompt(scope: Path, org: str | None, github: tuple[bool, str], task: str | None = None) -> str:
-    lines = [f"Assessment scope: {Path(scope).resolve()}"]
+def initial_prompt(scope: Path | None, org: str | None, github: tuple[bool, str], task: str | None = None,
+                   repos: list[str] | None = None, exception_lines: list[str] | None = None) -> str:
+    if scope is not None:
+        lines = [f"Assessment scope: {Path(scope).resolve()}"]
+    else:
+        lines = ["Assessment scope: no local files (remote-only review, experimental: GitHub only)"]
     if github[0] and org:
         lines.append(f"Authorized GitHub org: {org}")
+        if repos:
+            lines.append("Authorized repositories (GitHub access is limited to these): "
+                         + ", ".join(f"{org}/{name}" for name in repos))
     else:
         lines.append(f"GitHub unavailable: {github[1] if not github[0] else 'org not configured'}")
+    lines.extend(exception_lines or [])
     # Gives the GitHub server time to connect before any GitHub step: interactive first turns
     # do not wait for MCP servers (P1 runs 1-3; owner 2026-12-08).
-    lines.append(START_INSTRUCTION)
+    lines.append(START_INSTRUCTION if scope is not None else REMOTE_START_INSTRUCTION)
     if task and task.strip():
         lines.append(f"Task: {task.strip()}")
     return "\n".join(lines)

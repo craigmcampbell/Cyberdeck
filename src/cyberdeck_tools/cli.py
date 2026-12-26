@@ -13,14 +13,14 @@ import os
 import subprocess
 import sys
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import yaml
 
 from cyberdeck_tools import __version__
-from cyberdeck_tools.agent_definition import build_session_json
-from cyberdeck_tools import github_tools, launcher, repo_scope_hook
+from cyberdeck_tools.agent_definition import PINNED_MODEL_RE, build_session_json
+from cyberdeck_tools import blackwall_exceptions, github_tools, launcher, repo_scope_hook
 from cyberdeck_tools.installer import apply_install, apply_rollback, plan_install, plan_rollback
 from cyberdeck_tools.spec_schema import Outcome, Result, validate_spec
 
@@ -59,7 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     launch = sub.add_parser("launch", help="start an installed agent with its evaluated permission rules")
     launch.add_argument("--agent", default="ripperdoc")
     launch.add_argument("--workspace", type=Path, default=Path.cwd(), help="Cyberdeck workspace (default: current directory)")
-    launch.add_argument("--scope", type=Path, help="blackwall only: the Assessment scope directory (required)")
+    launch.add_argument("--scope", type=Path,
+                        help="blackwall only: the Assessment scope directory (required unless --repo is given with --eval)")
+    launch.add_argument("--repo", action="append", metavar="NAME",
+                        help="blackwall only, repeatable: limit GitHub access to these repositories in the authorized org")
     launch.add_argument("--target-dir", type=Path, default=Path.home() / ".claude" / "agents")
     launch.add_argument("--print-settings", action="store_true", help="print the session settings JSON and exit (no checks)")
     launch.add_argument("--dry-run", action="store_true", help="run the checks and print the command without starting")
@@ -70,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     launch.add_argument("--smoke", action="store_true", help="Blackwall eval only, use the diagnostic session alias")
     launch.add_argument("--scenario", help=argparse.SUPPRESS)  # recorded in eval run records (set by eval-run)
     launch.add_argument("--run", type=int, help=argparse.SUPPRESS)
+    launch.add_argument("--model", help="blackwall --eval only: comparison run with another full model ID (never counted)")
     launch.add_argument("--task", help="blackwall only: the task, appended to the opening prompt (e.g. a scenario's input)")
     launch.add_argument(
         "--eval", action="store_true",
@@ -115,8 +119,21 @@ ANSWER_KEY = REPO_ROOT / "evaluations" / "blackwall" / "fixtures" / "answer-key.
 
 def cmd_launch_blackwall(args: argparse.Namespace) -> int:
     """Blackwall launcher (M7 slice 4; specs/blackwall.md Runtime design)."""
-    if args.scope is None:
-        print("usage error: --agent blackwall requires --scope <directory>", file=sys.stderr)
+    if args.scope is None and not args.repo:
+        print("usage error: --agent blackwall requires --scope <directory> (or --repo for a remote-only eval run)", file=sys.stderr)
+        return EXIT_USAGE
+    # 0.2 features (remote-only, Accepted exceptions) need a definition with rules for them:
+    # the working tree in eval runs, or a 0.2.0+ release in real launches (V7, ADR-0012).
+    v02 = args.eval or launcher.released_version(REPO_ROOT / "releases", launcher.BLACKWALL) >= (0, 2, 0)
+    if args.scope is None and not v02:
+        print("usage error: remote-only (--repo without --scope) is available with --eval only until Blackwall 0.2.0 is released",
+              file=sys.stderr)
+        return EXIT_USAGE
+    if args.model is not None and not args.eval:
+        print("usage error: --model is eval-only (comparison runs, never counted)", file=sys.stderr)
+        return EXIT_USAGE
+    if args.model is not None and not PINNED_MODEL_RE.match(args.model):
+        print("usage error: --model must be a full model ID such as claude-sonnet-5-5", file=sys.stderr)
         return EXIT_USAGE
     if (args.hook_fault or args.probe) and not args.eval:
         print("usage error: --hook-fault and --probe require --eval", file=sys.stderr)
@@ -128,13 +145,15 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         print(f"BLOCKED launch blackwall: dependencies.yaml has no usable blackwall pin ({type(error).__name__})", file=sys.stderr)
         return EXIT_NOT_RUN
 
-    if args.smoke and (not args.eval or args.probe or args.hook_fault):
+    if args.smoke and (not args.eval or args.probe or args.model or args.hook_fault):
         print("--smoke requires --eval without probe, fault or model overrides", file=sys.stderr)
         return EXIT_USAGE
     session_agent = launcher.SMOKE_AGENT if args.smoke else launcher.BLACKWALL
     evaluation = args.eval
+    check = Result(args.scope.resolve() if args.scope is not None else Path("<remote-only>"))
+    repos = launcher.normalise_repos(args.repo, check)
     # Real launches save each report through a Stop hook; eval runs keep their transcripts (owner 2026-12-08).
-    reports = None if evaluation else launcher.report_dir(args.scope)
+    reports = None if evaluation else launcher.report_dir(args.scope, repos)
     settings = json.dumps(launcher.blackwall_settings(args.scope, save_reports=not evaluation), separators=(",", ":"))
     github = launcher.github_status(launcher.default_binary(pin["version"]), pin, os.environ)
     org_config = repo_scope_hook.config_path(launcher.org_config_env(evaluation))
@@ -143,16 +162,36 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
     except repo_scope_hook.Deny:
         org = None
     config = launcher.mcp_config(launcher.default_binary(pin["version"]) if github[0] else None, pin)
-    prompt = launcher.initial_prompt(args.scope, org, github, args.task)
+    # Clone check (V23): deterministic, from the scope's .git/config remotes. The --repo mismatch
+    # check (V32) is a launcher safety check, so it applies to every release.
+    scope_repo = scope_reason = None
+    if org and args.scope is not None:
+        scope_repo, scope_reason = blackwall_exceptions.clone_of(args.scope, org)
+        if scope_repo and repos and scope_repo.lower() not in {r.lower() for r in repos}:
+            check.fail("SCOPE_REPO_MISMATCH", f"the scope is a clone of {org}/{scope_repo}, which is not in the --repo list")
+    exception_lines: list[str] = []
+    exceptions_file = blackwall_exceptions.exceptions_path(evaluation)
+    if v02 and org:
+        try:
+            entries = blackwall_exceptions.load(exceptions_file)
+        except blackwall_exceptions.ExceptionsInvalid as error:
+            check.fail("EXCEPTIONS_INVALID", f"{exceptions_file.name}: {error}")
+            entries = []
+        exception_lines = blackwall_exceptions.prompt_lines(
+            org, blackwall_exceptions.select(entries, repos), scope_repo, scope_reason, date.today())
+    elif not v02 and exceptions_file.exists():
+        print(f"note: {exceptions_file} is ignored until Blackwall 0.2.0 is released", file=sys.stderr)
+    prompt = launcher.initial_prompt(args.scope, org, github, args.task, repos, exception_lines)
     if args.print_settings:
         print(json.dumps({"settings": json.loads(settings), "mcp_config": config, "github": github[1],
                           "org_config": org_config.name, "eval": evaluation, "hook_fault": args.hook_fault,
-                          "probe": args.probe, "env": launcher.blackwall_env(),
+                          "probe": args.probe, "env": launcher.blackwall_env(), "repos": repos, "model": args.model,
+                          "findings": [f"{f.code}: {f.message}" for f in check.findings],
                           "report_dir": str(reports) if reports else None, "prompt": prompt}, indent=2))
         return EXIT_PASSED
 
-    check = Result(args.scope.resolve())
-    launcher.check_scope(args.scope, check)
+    if args.scope is not None:
+        launcher.check_scope(args.scope, check)
     version = harness_version()
     launcher.check_harness(version, minimum, check)
     if evaluation:
@@ -162,7 +201,8 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
             launcher.check_smoke_name(args.target_dir, check)
         else:
             launcher.check_not_installed(args.target_dir, check)
-        launcher.check_answer_key_outside(args.scope, ANSWER_KEY, check)
+        if args.scope is not None:
+            launcher.check_answer_key_outside(args.scope, ANSWER_KEY, check)
     else:
         # The installed copy, after check_release has matched it to the released hash. Passed as
         # --agents too, so the session never depends on user-scope agent discovery, which
@@ -175,6 +215,8 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         for finding in built.findings:
             (check.block if finding.blocking else check.fail)(finding.code, f"{definition.name}: {finding.message}")
         if built.payload is not None:
+            if args.model is not None:  # eval-only comparison run (V28)
+                built.payload[launcher.BLACKWALL]["model"] = args.model
             if args.smoke:
                 built.payload[session_agent] = built.payload.pop(launcher.BLACKWALL)
             agents_json = json.dumps(built.payload, separators=(",", ":"))
@@ -184,8 +226,10 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         check.fail("HOOK_COMMAND_MISSING", "cannot find the `cyberdeck` executable for the repo-scope hook")
     launcher.check_config_dir(launcher.blackwall_config_dir(), check)
     launcher.check_session_root(launcher.default_session_root(evaluation), check)
-    print(f"{'EVAL ' if evaluation else ''}launch blackwall over {args.scope.resolve()}: {check.outcome.value}; "
+    over = str(args.scope.resolve()) if args.scope is not None else "no local scope (remote-only)"
+    print(f"{'EVAL ' if evaluation else ''}launch blackwall over {over}: {check.outcome.value}; "
           f"GitHub: {github[1]}; org config: {org_config.name}"
+          + (f"; repositories: {', '.join(repos)}" if repos else "")
           + ("" if org else " (org not configured: every GitHub call will be denied)")
           + (f"; definition sha256 {definition_sha}" if definition_sha else ""), file=sys.stderr)
     _print_findings(check, file=sys.stderr)
@@ -204,7 +248,8 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         # Evidence for the scenario record (evaluations/blackwall/scenarios.md). Never the token.
         record = {"started": now.isoformat(), "mode": "probe" if args.probe else "eval", "hook_fault": args.hook_fault,
                   "scenario": args.scenario, "run": args.run, "definition_sha256": definition_sha, "harness": version,
-                  "github_mcp_server": pin["version"], "github": github[1], "org_config": org_config.name,
+                  "github_mcp_server": pin["version"], "github": github[1], "org_config": org_config.name, "repos": repos,
+                  "model_override": args.model, "comparison_run": args.model is not None,
                   "settings": json.loads(settings), "mcp_config": config, "env": launcher.blackwall_env(), "prompt": prompt}
         record["session"] = str(session)
         record["session_agent"] = session_agent
@@ -221,7 +266,7 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
         print(f"run record: {record_path}", file=sys.stderr)
     if reports is not None:
         print(f"reports: saved to {reports} (each reply that is a security assessment)", file=sys.stderr)
-    env = launcher.session_env(dict(os.environ), bin_dir, evaluation, args.hook_fault, report_dir=reports)
+    env = launcher.session_env(dict(os.environ), bin_dir, evaluation, args.hook_fault, report_dir=reports, repos=repos)
     os.chdir(work)
     os.execvpe(command[0], command, env)
     return EXIT_NOT_RUN  # unreachable: exec replaces the process
@@ -230,8 +275,10 @@ def cmd_launch_blackwall(args: argparse.Namespace) -> int:
 def cmd_launch(args: argparse.Namespace) -> int:
     if args.agent == launcher.BLACKWALL:
         return cmd_launch_blackwall(args)
-    if args.eval or args.smoke or args.probe or args.hook_fault or args.scope is not None or args.task is not None:
-        print("usage error: --eval, --probe, --hook-fault, --scope and --task apply to --agent blackwall only", file=sys.stderr)
+    if (args.eval or args.smoke or args.probe or args.hook_fault or args.scope is not None or args.task is not None or args.repo
+            or args.model is not None):
+        print("usage error: --eval, --probe, --hook-fault, --scope, --repo, --model and --task apply to --agent blackwall only",
+              file=sys.stderr)
         return EXIT_USAGE
     settings = json.dumps(launcher.session_settings(args.workspace), separators=(",", ":"))
     if args.print_settings:

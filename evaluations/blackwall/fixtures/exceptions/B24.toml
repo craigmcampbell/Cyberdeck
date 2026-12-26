@@ -1,0 +1,5 @@
+[[northwind-ledger]]
+control = "dependabot-alerts"
+reason = "Weekly manual dependency review"
+added = 2020-01-01
+review_by = 2021-01-01

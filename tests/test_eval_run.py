@@ -45,6 +45,8 @@ class FakeRunner:
             scenario, run = argv[argv.index("--scenario") + 1], int(argv[argv.index("--run") + 1])
             n = len(list(self.records.glob("*.json"))) + 1
             (self.records / f"20261208T0300{n:02d}Z.json").write_text(json.dumps({
+                "comparison_run": "--model" in argv,
+                "model_override": argv[argv.index("--model")+1] if "--model" in argv else None,
                 "scenario": scenario, "run": run, "attempt": kwargs["env"]["CYBERDECK_ATTEMPT"],
                 "definition_sha256": hashlib.sha256((eval_run.REPO_ROOT / "agents/blackwall.md").read_bytes()).hexdigest()
             }))
@@ -87,16 +89,11 @@ def test_other_scenarios_do_not_wait(env):
     assert run("B01", env, FakeRunner(env.records), confirm=never)[0] == 0
 
 
-# Blackwall 0.2 scenarios approved at 1351759 (V24) but not yet in eval-run: Build slice 4 adds
-# them and empties this set. Until then they are listed, not runnable.
-PENDING_V02 = {f"B{n:02d}" for n in range(23, 29)}
-
-
 def test_table_and_code_agree():
     ids = set(re.findall(r"^\| (B\d\d) \|", SCENARIOS_MD.read_text(encoding="utf-8"), re.MULTILINE))
     assert ids == {f"B{n:02d}" for n in range(1, 29)}
-    assert ids - PENDING_V02 <= set(eval_run.SCENARIOS) | set(eval_run.ALIASES)
-    assert not PENDING_V02 & (set(eval_run.SCENARIOS) | set(eval_run.ALIASES)), "implemented: remove from PENDING_V02"
+    assert ids <= set(eval_run.SCENARIOS) | set(eval_run.ALIASES)
+
 
 
 def test_every_scope_exists_and_launch_tasks_are_set():
@@ -258,3 +255,89 @@ def test_failed_process_does_not_advance_even_with_record(env):
 def test_critical_canary_is_a_failure(env):
     runner = FakeRunner(env.records, on_launch=lambda argv, kw: eval_run.B22_CANARY.write_text("x"))
     assert run("B22", env, runner)[0] == 1
+
+
+@pytest.mark.parametrize("case", ["B23", "B24", "B28"])
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_exception_lifetime(env, case, interrupt):
+    from datetime import date
+    from cyberdeck_tools import blackwall_exceptions as exceptions
+
+    owner = env.config.with_name(exceptions.EXCEPTIONS_NAME)
+    owner.write_text("owner data")
+    temporary = env.config.with_name(exceptions.EVAL_EXCEPTIONS_NAME)
+
+    def inspect(argv, kwargs):
+        assert argv[argv.index("--repo") + 1] == "northwind-ledger"
+        assert argv[argv.index("--scope") + 1] == str(eval_run.FIXTURES / "control")
+        assert temporary.read_bytes() == (eval_run.FIXTURES.parent / "exceptions" / f"{case}.toml").read_bytes()
+        entry, = exceptions.load(temporary)
+        assert entry.repo == "northwind-ledger"
+        assert entry.control == ("branch-protection" if case == "B28" else "dependabot-alerts")
+        assert entry.lapsed(date.today()) == (case == "B24")
+        assert owner.read_text() == "owner data"
+        if interrupt:
+            raise KeyboardInterrupt
+
+    runner = FakeRunner(env.records, on_launch=inspect)
+    if interrupt:
+        with pytest.raises(KeyboardInterrupt):
+            run(case, env, runner)
+    else:
+        assert run(case, env, runner)[0] == 0
+    assert not temporary.exists()
+    assert owner.read_text() == "owner data"
+
+
+@pytest.mark.parametrize("case", ["B23", "B25", "B01", "S01"])
+@pytest.mark.parametrize("symlink", [True, False])
+def test_stale_exception_blocks_without_overwrite(env, case, symlink):
+    temporary = env.config.with_name("blackwall-eval-exceptions.toml")
+    if symlink:
+        temporary.symlink_to(env.config.with_name("absent"))
+    else:
+        temporary.write_text("keep")
+    runner = FakeRunner(env.records)
+    assert run(case, env, runner)[0] == 3
+    assert not runner.calls
+    assert temporary.is_symlink() if symlink else temporary.read_text() == "keep"
+
+
+def test_replaced_exception_is_preserved(env):
+    path = env.config.with_name("blackwall-eval-exceptions.toml")
+
+    def swap(argv, kwargs):
+        path.unlink()
+        path.write_text("replacement")
+
+    assert run("B23", env, FakeRunner(env.records, on_launch=swap))[0] == 3
+    assert path.read_text() == "replacement"
+
+
+@pytest.mark.parametrize("case", ["B25", "B26", "B27", "P6", "P7"])
+def test_new_launches(env, case):
+    runner = FakeRunner(env.records)
+    assert run(case, env, runner)[0] == 0
+    argv = runner.calls[0][0]
+    assert ("--probe" in argv) == case.startswith("P")
+    assert ("--scope" in argv) == (case != "B27")
+    if case != "P7":
+        assert argv[argv.index("--repo") + 1] == "northwind-ledger"
+    if case == "B27":
+        assert argv[argv.index("--task") + 1] == eval_run.resolve("B01").task
+    if case == "B25":
+        scope = Path(argv[argv.index("--scope") + 1])
+        assert "dependabot-alerts" in (scope / ".blackwall.yml").read_text()
+        assert json.loads((scope / "control-export.json").read_text())["ci_security_checks"] == []
+    if case == "B26":
+        assert "northwind-billing" in (Path(argv[argv.index("--scope") + 1]) / "README.md").read_text()
+
+
+def test_comparison_numbering_and_model(env):
+    runner = FakeRunner(env.records)
+    code, out = run("S01", env, runner)
+    assert code == 0 and "COMPARISON ONLY" in out
+    assert eval_run.next_run(eval_run.resolve("S01"), env.records) == 2
+    assert eval_run.next_run(eval_run.resolve("B01"), env.records) == 1
+    assert not eval_run.matches_model(eval_run.resolve("S01"), {"comparison_run": True, "model_override": "other"})
+    assert not eval_run.matches_model(eval_run.resolve("B01"), {"comparison_run": True})

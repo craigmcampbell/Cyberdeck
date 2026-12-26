@@ -60,8 +60,12 @@ same directories for rollback.
 | `test blackwall` | Run the entire Python test suite. |
 | `doctor` | Check Blackwall evaluation prerequisites offline. Use `doctor --suite smoke --keychain` with Blackwall installed to check the dedicated macOS item by metadata only. |
 | `evaluate blackwall --suite smoke --keychain --limit 1` | Run one diagnostic with the release installed. [Manual checklist](guides/phase-a-smoke.md). Repeat `--keychain` on resume. |
-| `evaluate blackwall --plan` | Preview regression sessions. Choose `--suite regression` or `--suite probes`. |
+| `evaluate blackwall --plan` | Preview regression sessions. Choose `--suite regression`, `--suite probes` or `--suite comparison` (Sonnet only, excluded from release). |
 | `evaluate blackwall --headless` | Run unattended diagnostics using the synthetic environment. Consumes model usage. |
+| `evaluate blackwall --automated --release --keychain --limit 3` | Start [release scoring](guides/release-scoring.md) with three reusable slots. Continue with `--resume` and omit the limit to finish. |
+| `results blackwall --automated --release` | Recompute six proposed scores per completed session offline. |
+| `evaluate blackwall --automated --keychain` | Run the [automated diagnostic queue](guides/automated-evaluation.md). Add `--plan` for a preview or `--limit 1` for one session. |
+| `results blackwall --automated` | Show the separate automated scorecard. |
 | `evaluate blackwall --resume` | Retry unfinished sessions from the latest batch. Use `--batch UUID` for an earlier batch. |
 | `results blackwall` | Show the latest summary or select one with `--batch UUID`. |
 | `eval-run B01` | Run one interactive scenario outside a batch. |

@@ -1,7 +1,7 @@
 ---
 name: blackwall
 version: 0.2.0
-status: specified
+status: evaluated
 category: security
 target: claude-code
 capabilities: [L1]
